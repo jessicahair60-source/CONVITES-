@@ -172,7 +172,7 @@ app.get("/api/convites/:id/presencas", need, (req, res) => res.json((presencas[r
 app.get("/m/:id/:seg", (req, res) => res.sendFile(path.join(__dirname, "public", "mamae.html")));
 
 // ---------- capa da prévia do WhatsApp (feita no servidor, no tamanho original) ----------
-const CAPA_V = 3;
+const CAPA_V = 4;
 const run = (cmd, args) => new Promise(ok => execFile(cmd, args, { timeout: 60000 }, (e, out) => ok(e ? null : String(out))));
 const fila = []; let rodando = false;
 function gerarCapa(id) { fila.push(id); if (!rodando) proxima(); }

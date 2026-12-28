@@ -27,12 +27,9 @@ button{font:inherit;cursor:pointer}
 .guest .frame{border:1px solid var(--fr);background:color-mix(in srgb,var(--card) 70%,transparent);border-radius:18px;min-height:calc(100dvh - 16px);padding:10px 10px 14px;display:grid;gap:10px;align-content:start;text-align:center}
 .guest .media{position:relative;display:flex;justify-content:center}
 .guest .media img,.guest .media video{display:block;height:calc(100dvh - 40px);min-height:320px;width:auto;max-width:100%;object-fit:cover;border-radius:24px;background:color-mix(in srgb,var(--bg) 70%,#fff);box-shadow:0 10px 24px rgba(60,30,50,.22)}
-.guest .som{position:absolute;inset:0;margin:auto;width:min(100%,var(--vw,100%));border:0;border-radius:24px;background:radial-gradient(circle at 50% 55%,rgba(20,8,16,.35),rgba(20,8,16,.15) 60%,transparent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-family:var(--fn)}
-.guest .som .pl{width:86px;height:86px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--c1);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:pulsa 1.8s ease-in-out infinite}
-.guest .som .pl svg{width:38px;height:38px;margin-left:5px}
-.guest .som b{font:600 19px var(--fn);text-shadow:0 2px 10px rgba(0,0,0,.45);margin-top:8px}
-.guest .som small{font:500 14px var(--fn);opacity:.95;text-shadow:0 2px 10px rgba(0,0,0,.45)}
-@keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.guest .som{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;border:0;border-radius:999px;background:rgba(30,12,24,.62);color:#fff;font:500 14px var(--fn);min-height:38px;padding:0 14px;cursor:pointer;animation:pulsa 2s ease-in-out infinite}
+.guest .som svg{width:18px;height:18px}
+@keyframes pulsa{0%,100%{opacity:1}50%{opacity:.75}}
 .guest .info{display:grid;gap:12px;padding:0 2px 8px}
 .guest .info.show{animation:sobe .9s ease}
 @keyframes sobe{from{opacity:.3;transform:translateY(40px)}to{opacity:1;transform:none}}
@@ -176,7 +173,7 @@ function render(c){
   const map = okUrl(c.mapa) || (c.local ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.local) : "");
   const SP = separaPresentes(c); const T = limpaTema(c.tema); aplicaTema(document.body, T, c.corConfirmar, c.corLocal);
   $("inv").innerHTML = `<div class="frame">
-    <div class="media">${vid ? `<video src="${src}" playsinline autoplay muted preload="auto"></video><button class="som" id="som" type="button" aria-label="Assistir com som"><span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><b>Toque para assistir</b><small>com som</small></button>` : `<img src="${src}" alt="Convite">`}</div>
+    <div class="media">${vid ? `<video src="${src}" playsinline autoplay muted preload="auto"></video><button class="som" id="som" type="button" aria-label="Ativar o som" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></svg>Ativar som</button>` : `<img src="${src}" alt="Convite">`}</div>
     <section class="info" id="info">
       ${c.titulo ? `<h1 class="ttl">${esc(c.titulo.trim().replace(/\s+/g, " ").replace(/(\d+) (\S+)/g, "$1\u00a0$2"))}</h1>` : ""}
       <h2 class="det" id="det">${esc(T.tTitulo)}</h2>
@@ -241,7 +238,7 @@ function render(c){
   const v = document.querySelector("video");
   if (!v) return;
   v.muted = false;
-  v.play().then(() => $("som")?.remove()).catch(() => { v.muted = true; v.play().catch(()=>{}); });
+  v.play().then(() => $("som")?.remove()).catch(() => { v.muted = true; $("som").hidden = false; v.play().catch(()=>{}); });
   const liga = e => { if (e.target.closest("a")) return; const ov = !!$("som") && e.target.closest("#som"); v.muted = false; if (ov) v.currentTime = 0; v.play().catch(()=>{}); $("som")?.remove(); };
   ["pointerdown","touchstart"].forEach(x => document.addEventListener(x, liga, {once:true, capture:true}));
   v.addEventListener("volumechange", () => { if (!v.muted) $("som")?.remove(); });
