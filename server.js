@@ -3,6 +3,7 @@ const express = require("express");
 const multer = require("multer");
 const crypto = require("crypto");
 const fs = require("fs");
+const { execFile } = require("child_process");
 const path = require("path");
 
 const DATA = process.env.DATA_DIR || "/data";
@@ -21,6 +22,7 @@ let presencas = load(RSVP, {});
 const saveRsvp = () => save(RSVP, presencas);
 const token = () => crypto.randomBytes(9).toString("base64url");
 let mud = false; for (const c of Object.values(convites)) if (!c.segredo) { c.segredo = token(); mud = true; } if (mud) save(DB, convites);
+setImmediate(() => { let m = false; for (const [id, c] of Object.entries(convites)) if (!c.endereco) { let s = slugify((c.titulo || "").replace(/^(aniversario|aniversário|batizado|casamento|festa)\s+(d[aeo]s?\s+)?/i, "")) || id; let n = 2, b = s; while (!slugLivre(s, id)) s = b + "-" + n++; c.endereco = s; m = true; } if (m) save(DB, convites); });
 let auth = load(AUTH, { hash: "", salt: "", sessions: [] });
 const saveDb = () => save(DB, convites);
 
@@ -58,10 +60,15 @@ app.post("/api/login", (req, res) => {
   if (!ok) { tries.set(ip, { n: t.n + 1, at: Date.now() }); return res.status(401).json({ erro: "Senha errada." }); }
   tries.delete(ip); newSession(res); res.json({ ok: true });
 });
-app.get("/api/me", (req, res) => res.json({ logado: logged(req), temSenha: !!auth.hash }));
+app.get("/api/me", (req, res) => res.json({ logado: logged(req), temSenha: !!auth.hash, dominio: dominioDe(req) }));
 app.post("/api/logout", (req, res) => { res.setHeader("Set-Cookie", "sess=; Path=/; Max-Age=0"); res.json({ ok: true }); });
 
-const CAMPOS = ["cliente", "telCliente", "tipo", "data", "titulo", "local", "mapa", "whats", "mensagem", "corConfirmar", "corLocal", "tema", "presentes"];
+const RESERVADOS = ["www", "painel", "admin", "api", "app", "mail", "convites"];
+const slugify = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "");
+const slugLivre = (s, id) => s && !RESERVADOS.includes(s) && !Object.entries(convites).some(([k, c]) => k !== id && c.endereco === s);
+const dominioDe = req => { if (process.env.DOMINIO) return process.env.DOMINIO.toLowerCase(); const h = String(req.headers.host || "").split(":")[0].toLowerCase(); const p = h.split("."); if (p.length >= 3 && (RESERVADOS.includes(p[0]) || bySlug(p[0]))) return p.slice(1).join("."); return h; };
+const bySlug = s => Object.entries(convites).find(([, c]) => c.endereco === s);
+const CAMPOS = ["endereco", "cliente", "telCliente", "tipo", "data", "titulo", "local", "mapa", "whats", "mensagem", "corConfirmar", "corLocal", "tema", "presentes"];
 const limpa = b => Object.fromEntries(CAMPOS.map(k => [k, String(b?.[k] ?? "").slice(0, 2000)]));
 const isCor = c => /^#[0-9a-f]{6}$/i.test(c);
 
@@ -91,8 +98,12 @@ function salvar(req, res) {
     c.capa = capa.filename;
   } else if (arq && /^image\//.test(arq.mimetype)) c.capa = "";
   if (!c.arquivo) return res.status(400).json({ erro: "Escolha o vídeo ou a imagem do convite." });
+  let sl = slugify(c.endereco) || (old?.endereco) || slugify((c.titulo || "").replace(/^(aniversario|aniversário|batizado|cha de bebe|chá de bebê|cha revelacao|chá revelação|casamento|noivado|formatura|festa)\s+(d[aeo]s?\s+)?/i, "")) || slugify(c.cliente);
+  if (sl && !slugLivre(sl, id)) { if (slugify(c.endereco)) return res.status(400).json({ erro: `O endereço "${sl}" já está em uso. Escolha outro.` }); let n = 2; while (!slugLivre(sl + "-" + n, id)) n++; sl = sl + "-" + n; }
+  c.endereco = sl || id;
   c.forcado = false;
   convites[id] = c; saveDb(); res.json({ id, ...c });
+  if (arq || c.capaV !== CAPA_V) gerarCapa(id);
 }
 const ups = up.fields([{name:"arquivo", maxCount:1}, {name:"capa", maxCount:1}]);
 app.post("/api/convites", need, ups, salvar);
@@ -148,6 +159,30 @@ app.delete("/api/mamae/:id/:seg/:em", mae, (req, res) => {
 app.get("/api/convites/:id/presencas", need, (req, res) => res.json((presencas[req.params.id] || []).map(({ chave, ...p }) => p)));
 app.get("/m/:id/:seg", (req, res) => res.sendFile(path.join(__dirname, "public", "mamae.html")));
 
+// ---------- capa da prévia do WhatsApp (feita no servidor, no tamanho original) ----------
+const CAPA_V = 3;
+const run = (cmd, args) => new Promise(ok => execFile(cmd, args, { timeout: 60000 }, (e, out) => ok(e ? null : String(out))));
+const fila = []; let rodando = false;
+function gerarCapa(id) { fila.push(id); if (!rodando) proxima(); }
+async function proxima() {
+  rodando = true;
+  while (fila.length) {
+    const id = fila.shift(), c = convites[id]; if (!c?.arquivo) continue;
+    const src = path.join(UP, c.arquivo), nome = crypto.randomBytes(10).toString("hex") + ".jpg", out = path.join(UP, nome);
+    const vid = /^video\//.test(c.mime || "");
+    const args = vid
+      ? ["-y", "-v", "error", "-ss", "3", "-i", src, "-i", path.join(__dirname, "public", "play.png"), "-filter_complex", "[0:v]scale=720:-2[v];[v][1:v]overlay=(W-w)/2:(H-h)/2", "-frames:v", "1", "-q:v", "4", out]
+      : ["-y", "-v", "error", "-i", src, "-vf", "scale='min(900,iw)':-2", "-frames:v", "1", "-q:v", "4", out];
+    if (await run("ffmpeg", args) === null || !fs.existsSync(out)) continue;
+    const dim = (await run("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", out]) || "").trim().split(",");
+    if (convites[id] !== c) { fs.rm(out, () => {}); continue; }
+    if (c.capa && c.capa !== nome) fs.rm(path.join(UP, c.capa), () => {});
+    c.capa = nome; c.capaW = +dim[0] || 720; c.capaH = +dim[1] || 1280; c.capaV = CAPA_V; saveDb();
+  }
+  rodando = false;
+}
+setTimeout(() => Object.entries(convites).forEach(([id, c]) => { if (c.arquivo && c.capaV !== CAPA_V) gerarCapa(id); }), 2000);
+
 // ---------- convidado ----------
 const parseD = s => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s || ""); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4] + 3, +m[5]) : null; }; // horário de Brasília (UTC-3)
 const passou = c => { const d = parseD(c.data); return !!d && Date.now() > d + 24 * 3600e3; };
@@ -171,20 +206,26 @@ const tituloConvite = c => {
 };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 const guestHtml = fs.readFileSync(path.join(__dirname, "public", "convite.html"), "utf8");
-app.get("/c/:id", (req, res) => {
-  const c = convites[req.params.id];
+app.get("/c/:id", (req, res) => paginaConvite(req, res, req.params.id));
+function paginaConvite(req, res, id) {
+  const c = convites[id];
   const t = c && status(c) === "on" ? tituloConvite(c) : "Convite";
   const on = c && status(c) === "on";
   const base = (req.headers["x-forwarded-proto"] || req.protocol) + "://" + req.headers.host;
   const pic = on ? (c.capa || (/^image\//.test(c.mime || "") ? c.arquivo : "")) : "";
   const vid = on && /^video\//.test(c.mime || "") ? `<meta property="og:video" content="${esc(base + "/media/" + c.arquivo)}"><meta property="og:video:secure_url" content="${esc(base + "/media/" + c.arquivo)}"><meta property="og:video:type" content="${esc(c.mime)}"><meta property="og:video:width" content="720"><meta property="og:video:height" content="1280">` : "";
-  const img = vid + (pic ? `<meta property="og:image" content="${esc(base + "/media/" + pic)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : "");
-  let desc = "Toque para abrir o seu convite";
+  const img = vid + (pic ? `<meta property="og:image" content="${esc(base + "/media/" + pic)}"><meta property="og:image:width" content="${c.capaW || 720}"><meta property="og:image:height" content="${c.capaH || 1280}"><meta property="og:image:type" content="image/jpeg"><meta name="twitter:card" content="summary_large_image">` : "");
+  let desc = "Toque para ver o convite e confirmar sua presença";
   const d = on && /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(c.data || "");
-  if (d) { const dt = new Date(Date.UTC(+d[1], d[2] - 1, +d[3], 12)); const dia = dt.toLocaleDateString("pt-BR", {weekday:"long", day:"numeric", month:"long", timeZone:"UTC"}); desc = `${dia[0].toUpperCase() + dia.slice(1)} às ${+d[4]}h${d[5] !== "00" ? d[5] : ""} · Toque para abrir o seu convite`; }
-  res.type("html").send(guestHtml.replace(/{{TITULO}}/g, esc(t)).replace("{{DESC}}", esc(desc)).replace("{{URL}}", esc(base + req.originalUrl)).replace("{{OGIMG}}", img));
+  if (d) { const dt = new Date(Date.UTC(+d[1], d[2] - 1, +d[3], 12)); const dia = dt.toLocaleDateString("pt-BR", {weekday:"long", day:"numeric", month:"long", timeZone:"UTC"}); desc = `${dia[0].toUpperCase() + dia.slice(1)} às ${+d[4]}h${d[5] !== "00" ? d[5] : ""}${c.local ? " · " + c.local : ""} · Toque para ver o convite e confirmar sua presença`; }
+  res.type("html").send(guestHtml.replace(/{{TITULO}}/g, esc(t)).replace(/{{DESC}}/g, esc(desc)).replace("{{URL}}", esc(base + req.originalUrl)).replace("{{OGIMG}}", img).replace("{{ID}}", esc(id)));
+}
+app.get(["/", "/painel"], (req, res) => {
+  const sub = String(req.headers.host || "").split(":")[0].toLowerCase().split(".")[0];
+  const achou = req.path === "/" && sub && !RESERVADOS.includes(sub) && bySlug(sub);
+  if (achou) return paginaConvite(req, res, achou[0]);
+  res.sendFile(path.join(__dirname, "public", "painel.html"));
 });
-app.get(["/", "/painel"], (req, res) => res.sendFile(path.join(__dirname, "public", "painel.html")));
 app.get("/saude", (req, res) => res.send("ok"));
 app.use((err, req, res, next) => {
   if (err?.code === "LIMIT_FILE_SIZE") return res.status(413).json({ erro: "Arquivo grande demais (máx. 300 MB)." });
