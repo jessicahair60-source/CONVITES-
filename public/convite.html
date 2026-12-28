@@ -144,8 +144,10 @@ const temaVars = (t, c1, c2) => ({
 const aplicaTema = (el, t, c1, c2) => Object.entries(temaVars(t, c1, c2)).forEach(([k, v]) => el.style.setProperty(k, v));
 const msg = (t, p) => { $("msgT").textContent = t; $("msgP").textContent = p || ""; };
 
-const id = location.pathname.split("/").filter(Boolean)[1] || "";
-fetch("/api/publico/" + encodeURIComponent(id)).then(r => r.ok ? r.json() : null).then(c => {
+const partes = location.pathname.split("/").filter(Boolean);
+const id = partes[0] === "c" ? (partes[1] || "") : ""; // vazio = subdomínio da cliente (ex.: helena.convitedafesta.com.br)
+const apiPub = id ? "/api/publico/" + encodeURIComponent(id) : "/api/publico";
+fetch(apiPub).then(r => r.ok ? r.json() : null).then(c => {
   if (!c) return msg("Convite não encontrado", "Confira se o link está completo.");
   if (c.status === "fim") return msg("Este evento já aconteceu", "Obrigado a todos que celebraram com a gente!");
   if (c.status !== "on") return msg("Convite indisponível", "Este convite não está disponível no momento.");
@@ -206,7 +208,7 @@ function render(c){
       if (nome.length < 2) { $("rsMsg").textContent = "Escreva seu nome."; $("rsNome").focus(); return; }
       $("rsEnv").disabled = true; $("rsMsg").textContent = "Enviando…";
       try {
-        const r = await fetch("/api/publico/" + encodeURIComponent(id) + "/presenca", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({nome, qtd: q})});
+        const r = await fetch(apiPub + "/presenca", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({nome, qtd: q})});
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.erro || "Não foi possível confirmar.");
         try { localStorage.setItem(key, JSON.stringify({nome, qtd: q})); } catch {}

@@ -172,6 +172,9 @@ input,select,textarea{background:#fff7f9!important;border-color:#f3cfdb!importan
    </div>
    <label for="titulo">Título do convite</label>
    <input id="titulo" placeholder="Ex.: Batizado do Davi">
+   <label for="slug">Nome no link da cliente</label>
+   <input id="slug" placeholder="Ex.: davi" autocomplete="off" autocapitalize="none">
+   <p class="hint" id="slugHint">O link fica assim: <b>nome.convitedafesta.com.br</b></p>
    <label for="local">Endereço</label>
    <input id="local" placeholder="Ex.: Salão de festas — Rua das Flores, 120">
    <label for="mapa">Link do Google Maps (opcional)</label>
@@ -418,9 +421,9 @@ function ligaTema(){
 }
 ligaTema();
 /* ---------- lista ---------- */
-const linkOf = id => location.origin + "/c/" + id;
+const linkOf = c => c && c.slug ? "https://" + c.slug + ".convitedafesta.com.br" : location.origin + "/c/" + (c ? c.id : "");
 const zapUrl = c => { const n = (c.telCliente||"").replace(/\D/g,""), num = n.length >= 10 && n.length <= 11 ? "55"+n : n; const nome = (c.cliente||"").split(" ")[0];
-  return "https://wa.me/" + num + "?text=" + encodeURIComponent(`Oi${nome ? ", " + nome : ""}! Seu convite digital está pronto:\n${c.titulo || c.tipo}\n${linkOf(c.id)}`); };
+  return "https://wa.me/" + num + "?text=" + encodeURIComponent(`Oi${nome ? ", " + nome : ""}! Seu convite digital está pronto:\n${c.titulo || c.tipo}\n${linkOf(c)}`); };
 const zapCg = c => { const n = (c.telCliente||"").replace(/\D/g,""), num = n.length >= 10 && n.length <= 11 ? "55"+n : n; const nome = (c.cliente||"").split(" ")[0];
   return "https://wa.me/" + num + "?text=" + encodeURIComponent(`Oi${nome ? ", " + nome : ""}! Aqui você acompanha quem confirmou presença no ${c.titulo || c.tipo}:\n${location.origin}/m/${c.id}/${c.segredo || ""}\n\nEsse link é só seu, não envie para os convidados.`); };
 const thumb = c => /^video\//.test(c.mime||"") ? `<video src="/media/${encodeURIComponent(c.arquivo)}#t=0.5" muted playsinline loop autoplay preload="metadata"></video>` : `<img src="/media/${encodeURIComponent(c.arquivo)}" alt="">`;
@@ -442,7 +445,7 @@ function render(){
       <a class="zap cgz" href="${esc(zapCg(c))}" target="_blank" rel="noopener">Enviar controle de convidados</a>
       <a class="ghost lk" href="/m/${esc(c.id)}/${esc(c.segredo || "")}" target="_blank" rel="noopener">Ver controle de convidados</a>
       <button class="copy" data-a="copy">Copiar link</button>
-      <a class="ghost" style="display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;text-decoration:none;color:inherit;font-weight:700" href="/c/${esc(c.id)}" target="_blank" rel="noopener">Ver</a>
+      <a class="ghost" style="display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;text-decoration:none;color:inherit;font-weight:700" href="${esc(linkOf(c))}" target="_blank" rel="noopener">Ver</a>
       <button class="ghost" data-a="edit">Editar</button>
       <button class="ghost" data-a="tog">${status(c) === "on" ? "Desativar" : "Ativar"}</button>
       <button class="ghost" data-a="del">Apagar</button>
@@ -454,7 +457,7 @@ $("lista").addEventListener("click", async e => {
   const card = b.closest(".c"), id = card.dataset.id, c = all.find(x => x.id === id); if (!c) return;
   const a = b.dataset.a;
   try {
-    if (a === "copy") { try { await navigator.clipboard.writeText(linkOf(id)); b.textContent = "Copiado ✓"; } catch { b.textContent = linkOf(id); } setTimeout(() => b.textContent = "Copiar link", 2500); }
+    if (a === "copy") { try { await navigator.clipboard.writeText(linkOf(c)); b.textContent = "Copiado ✓"; } catch { b.textContent = linkOf(c); } setTimeout(() => b.textContent = "Copiar link", 2500); }
     if (a === "edit") startEdit(c);
     if (a === "tog") { b.disabled = true; const r = await api(`/api/convites/${id}/ativo`, {method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ativo: status(c) !== "on"})}); Object.assign(c, r); render(); }
     if (a === "del" && !card.querySelector(".sure")) card.insertAdjacentHTML("beforeend", `<div class="sure">Apagar de vez? <button class="sim" data-a="sim">Sim, apagar</button><button class="ghost" data-a="nao">Não</button></div>`);
@@ -464,10 +467,10 @@ $("lista").addEventListener("click", async e => {
 });
 
 /* ---------- formulário ---------- */
-const fields = ["cliente","telCliente","tipo","data","titulo","local","mapa","whats","mensagem","corConfirmar","corLocal"];
+const fields = ["cliente","telCliente","tipo","data","titulo","slug","local","mapa","whats","mensagem","corConfirmar","corLocal"];
 function startEdit(c){
-  editId = c.id; file = null; $("arq").value = "";
-  fields.forEach(k => $(k).value = c[k] || ({tipo:"Batizado", corConfirmar:"#c97893", corLocal:"#b8913f"}[k] || ""));
+  editId = c.id; $("slug").dataset.tocado = "1"; file = null; $("arq").value = "";
+  fields.forEach(k => $(k).value = c[k] || ({tipo:"Batizado", corConfirmar:"#c97893", corLocal:"#b8913f"}[k] || "")); pintaSlug();
   drawP1(); drawP2();
   tema = limpaTema(c.tema); pintaTema();
   $("prev").innerHTML = thumb(c);
@@ -477,9 +480,16 @@ function startEdit(c){
   $("msg").textContent = "Escolha outro arquivo só se quiser trocar o vídeo.";
   $("formBox").scrollIntoView({behavior:"smooth"});
 }
-function resetForm(){ editId = null; file = null; VC = []; $("vidBox").hidden = true; $("f").reset(); usaPadrao(); $("prev").innerHTML = ""; $("arq").value = ""; $("formTit").textContent = "Novo convite"; $("salvar").textContent = "Publicar convite"; $("cancelar").hidden = true; }
+function resetForm(){ editId = null; delete $("slug").dataset.tocado; file = null; VC = []; $("vidBox").hidden = true; $("f").reset(); usaPadrao(); $("prev").innerHTML = ""; $("arq").value = ""; $("formTit").textContent = "Novo convite"; $("salvar").textContent = "Publicar convite"; $("cancelar").hidden = true; pintaSlug(); }
 $("data").addEventListener("change", () => { const m = /^(.*T\d\d):(\d\d)/.exec($("data").value); if (!m) return; let mi = Math.round(+m[2] / 15) * 15, v = m[1]; if (mi === 60) { const d = parseD($("data").value); d.setMinutes(0); d.setHours(d.getHours() + 1); const p = n => String(n).padStart(2, "0"); v = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}`; mi = 0; } $("data").value = v + ":" + String(mi).padStart(2, "0"); });
 $("cancelar").addEventListener("click", () => { resetForm(); $("msg").textContent = ""; });
+/* nome no link: sugere a partir do título, ela pode trocar */
+const slugify = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+const pintaSlug = () => { const v = slugify($("slug").value); $("slugHint").innerHTML = "O link fica assim: <b>" + (v || "nome") + ".convitedafesta.com.br</b>"; };
+$("slug").addEventListener("input", () => { $("slug").dataset.tocado = "1"; pintaSlug(); });
+$("titulo").addEventListener("input", () => { if ($("slug").dataset.tocado) return;
+  const t = slugify($("titulo").value).split("-").filter(w => !["batizado","aniversario","cha","de","da","do","das","dos","casamento","noivado","formatura","bebe","revelacao","anos","outro"].includes(w));
+  $("slug").value = t.join("-"); pintaSlug(); });
 $("drop").addEventListener("click", () => $("arq").click());
 $("drop").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("arq").click(); } });
 let capaBlob = null;

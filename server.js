@@ -61,9 +61,30 @@ app.post("/api/login", (req, res) => {
 app.get("/api/me", (req, res) => res.json({ logado: logged(req), temSenha: !!auth.hash }));
 app.post("/api/logout", (req, res) => { res.setHeader("Set-Cookie", "sess=; Path=/; Max-Age=0"); res.json({ ok: true }); });
 
-const CAMPOS = ["cliente", "telCliente", "tipo", "data", "titulo", "local", "mapa", "whats", "mensagem", "corConfirmar", "corLocal", "tema"];
+const CAMPOS = ["cliente", "telCliente", "tipo", "data", "titulo", "slug", "local", "mapa", "whats", "mensagem", "corConfirmar", "corLocal", "tema"];
 const limpa = b => Object.fromEntries(CAMPOS.map(k => [k, String(b?.[k] ?? "").slice(0, 2000)]));
 const isCor = c => /^#[0-9a-f]{6}$/i.test(c);
+
+// ---------- subdomínio da cliente (ex.: helena.convitedafesta.com.br) ----------
+const DOMINIO = (process.env.DOMINIO_CONVITES || "convitedafesta.com.br").toLowerCase();
+const RESERVADOS = new Set(["www", "painel", "api", "admin", "app", "convite", "convites", "media", "static", "m", "c", "saude", "login", "mail", "email", "ftp", "ns1", "ns2"]);
+const slugify = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "");
+const idDoSlug = slug => Object.keys(convites).find(id => convites[id].slug === slug);
+app.use((req, res, next) => {
+  const host = String(req.headers.host || "").split(":")[0].toLowerCase();
+  if (!host.endsWith("." + DOMINIO)) return next();
+  const sub = host.slice(0, -(DOMINIO.length + 1));
+  if (!sub || sub.includes(".") || RESERVADOS.has(sub)) return next();
+  // no subdomínio da cliente só existe o convite dela: nada de painel/login
+  const id = idDoSlug(sub);
+  const p = req.path;
+  if (p === "/" || p === "/index.html") req.url = "/c/" + (id || "__nao__");
+  else if (p === "/api/publico") req.url = "/api/publico/" + (id || "__nao__");
+  else if (p === "/api/publico/presenca") req.url = "/api/publico/" + (id || "__nao__") + "/presenca";
+  else if (p.startsWith("/media/") || p.startsWith("/static/") || p === "/saude") return next();
+  else return res.status(404).type("html").send("<!doctype html><meta charset=utf-8><title>Convite</title><p style='font-family:sans-serif;text-align:center;margin-top:20vh'>Convite não encontrado.</p>");
+  next();
+});
 
 const resumo = id => { const l = presencas[id] || []; return { confirmacoes: l.length, pessoas: l.reduce((a, p) => a + p.qtd, 0) }; };
 app.get("/api/convites", need, (req, res) => res.json(Object.entries(convites).map(([id, c]) => ({ id, ...c, ...resumo(id) })).sort((a, b) => (b.criado || 0) - (a.criado || 0))));
@@ -78,6 +99,13 @@ function salvar(req, res) {
   const old = convites[id];
   if (req.params.id && !old) return res.status(404).json({ erro: "Convite não encontrado" });
   const c = { ...(old || { criado: Date.now(), ativo: true, segredo: token() }), ...limpa(req.body) };
+  c.slug = slugify(c.slug);
+  if (!c.slug) { // sem nome no link: sugere a partir do título (ex.: "Batizado da Helena" -> helena)
+    const t = slugify(c.titulo).split("-").filter(w => !["batizado", "aniversario", "cha", "de", "da", "do", "das", "dos", "casamento", "noivado", "formatura", "bebe", "revelacao", "anos", "outro"].includes(w));
+    c.slug = t.join("-") || slugify(String(c.cliente || "").split(" ")[0]);
+  }
+  if (c.slug && RESERVADOS.has(c.slug)) return res.status(400).json({ erro: "Esse nome no link não pode ser usado. Escolha outro." });
+  if (c.slug) { const dono = idDoSlug(c.slug); if (dono && dono !== id) return res.status(400).json({ erro: `O nome "${c.slug}" no link já está em uso em outro convite. Escolha outro, ex.: ${c.slug}2.` }); }
   if (!isCor(c.corConfirmar)) c.corConfirmar = "#c97893";
   if (!isCor(c.corLocal)) c.corLocal = "#b8913f";
   const arq = req.files?.arquivo?.[0], capa = req.files?.capa?.[0];
