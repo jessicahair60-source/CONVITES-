@@ -91,6 +91,9 @@ const parseD = s => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s||"
 const dia = d => { const t = d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}); return t[0].toUpperCase() + t.slice(1); };
 const limpaLinha = l => { l = l.replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").replace(/[.…]+$/, "").trim(); return l ? l[0].toUpperCase() + l.slice(1) : ""; };
 const listaBonita = t => { const it = String(t).split(/\s*[,;\n]\s*|\s+e\s+(?=[^,]*$)/).map(limpaLinha).filter(Boolean).map((x, i) => i ? x[0].toLowerCase() + x.slice(1) : x); return (it.length < 2 ? it.join("") : it.slice(0, -1).join(", ") + " e " + it[it.length - 1]) + "."; };
+const separaPresentes = c => { let pres = (c.presentes || "").trim(); const linhas = String(c.mensagem || "").split(/\n+/), resto = [];
+  for (const l of linhas) { const m = /^\s*sugest(?:ão|ões|oes|ao)\s+de\s+presentes?\s*:\s*(.+)$/i.exec(l); if (m && !pres) pres = m[1]; else if (!m) resto.push(l); }
+  return {pres, msg: resto.join("\n")}; };
 const obsHtml = msg => String(msg).split(/\n+/).map(limpaLinha).filter(Boolean).map(l => {
   const m = /^([^:]{2,40}):\s*(.+)$/.exec(l), itens = m ? m[2].split(/\s*[,;]\s*|\s+e\s+(?=[^,]*$)/).map(limpaLinha).filter(Boolean) : [];
   if (m && itens.length > 1) { const it = itens.map(x => x[0].toLowerCase() + x.slice(1)); l = `${m[1]}: ${it.slice(0, -1).join(", ")} e ${it[it.length - 1]}`; }
@@ -164,9 +167,9 @@ function render(c){
   const wa = (c.whats||"").replace(/\D/g,""), waNum = wa.length >= 10 && wa.length <= 11 ? "55"+wa : wa;
   const zap = "https://wa.me/" + waNum + "?text=" + encodeURIComponent(`Olá! Confirmo minha presença no ${c.titulo || c.tipo}.`);
   const map = okUrl(c.mapa) || (c.local ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.local) : "");
-  const T = limpaTema(c.tema); aplicaTema(document.body, T, c.corConfirmar, c.corLocal);
+  const SP = separaPresentes(c); const T = limpaTema(c.tema); aplicaTema(document.body, T, c.corConfirmar, c.corLocal);
   $("inv").innerHTML = `<div class="frame">
-    <div class="media">${vid ? `<video src="${src}" playsinline autoplay muted controls preload="auto"></video><button class="som" id="som" type="button">Toque para ouvir o som</button>` : `<img src="${src}" alt="Convite">`}</div>
+    <div class="media">${vid ? `<video src="${src}" playsinline autoplay muted preload="auto"></video><button class="som" id="som" type="button">Toque para ouvir o som</button>` : `<img src="${src}" alt="Convite">`}</div>
     <section class="info" id="info">
       ${c.titulo ? `<h1 class="ttl">${esc(c.titulo.trim().replace(/\s+/g, " ").replace(/(\d+) (\S+)/g, "$1\u00a0$2"))}</h1>` : ""}
       <h2 class="det" id="det">${esc(T.tTitulo)}</h2>
@@ -175,8 +178,8 @@ function render(c){
         <div><i class="di">${ic.cal}</i><p><b>Data</b><span class="nw">${esc(d0 ? dataCurta(d0) : "A informar")}</span>${d0 ? `<small class="sem">${esc(semana(d0))}</small>` : ""}</p></div>
         <div><i class="di">${ic.clock}</i><p><b>Horário</b><span class="nw">${esc(d0 ? hora(d0) : "A informar")}</span></p></div>
         <div><i class="di">${ic.pin}</i><p><b>Endereço</b><span>${esc(c.local || "A informar")}</span></p></div>
-        ${c.tipo === "Aniversário" && (c.presentes || "").trim() ? `<div><i class="di">${ic.gift}</i><p><b>Sugestões de presente</b><span class="corrido">${esc(listaBonita(c.presentes))}</span></p></div>` : ""}
-        ${c.mensagem ? `<div><i class="di">${ic.info}</i><p><b>Informações importantes</b>${obsHtml(c.mensagem)}</p></div>` : ""}
+        ${SP.pres ? `<div><i class="di">${ic.gift}</i><p><b>Sugestões de presente</b><span class="corrido">${esc(listaBonita(SP.pres))}</span></p></div>` : ""}
+        ${SP.msg.trim() ? `<div><i class="di">${ic.info}</i><p><b>Informações importantes</b>${obsHtml(SP.msg)}</p></div>` : ""}
       </div>
       <div class="bts">
         <button class="btn ok" type="button" id="rsBtn" aria-expanded="false"><i class="ico">${ic.ok}</i><span class="tx">${esc(T.tBtn1)}</span><span class="seta">›</span></button>
@@ -235,6 +238,7 @@ function render(c){
   const liga = e => { if (e.target.closest("a")) return; v.muted = false; v.play().catch(()=>{}); $("som")?.remove(); };
   ["pointerdown","touchstart"].forEach(x => document.addEventListener(x, liga, {once:true, capture:true}));
   v.addEventListener("volumechange", () => { if (!v.muted) $("som")?.remove(); });
+  let toques = 0; v.addEventListener("click", () => { if (toques++ === 0 && !v.muted) return; if (v.muted) { v.muted = false; $("som")?.remove(); v.play().catch(()=>{}); } else if (v.paused) v.play().catch(()=>{}); else v.pause(); });
   let fim = false;
   const acabou = () => { if (fim) return; fim = true; mostra(); };
   v.addEventListener("ended", () => { acabou(); v.currentTime = 0; v.play().catch(()=>{}); });

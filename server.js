@@ -65,7 +65,8 @@ const CAMPOS = ["cliente", "telCliente", "tipo", "data", "titulo", "local", "map
 const limpa = b => Object.fromEntries(CAMPOS.map(k => [k, String(b?.[k] ?? "").slice(0, 2000)]));
 const isCor = c => /^#[0-9a-f]{6}$/i.test(c);
 
-const resumo = id => { const l = presencas[id] || []; return { confirmacoes: l.length, pessoas: l.reduce((a, p) => a + p.qtd, 0) }; };
+const qtdDe = p => Math.max(p.qtd || 1, 1 + (p.acompanhantes || []).length);
+const resumo = id => { const l = presencas[id] || []; return { confirmacoes: l.length, pessoas: l.reduce((a, p) => a + qtdDe(p), 0) }; };
 app.get("/api/convites", need, (req, res) => res.json(Object.entries(convites).map(([id, c]) => ({ id, ...c, ...resumo(id) })).sort((a, b) => (b.criado || 0) - (a.criado || 0))));
 
 const up = multer({
