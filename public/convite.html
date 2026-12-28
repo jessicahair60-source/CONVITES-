@@ -72,6 +72,9 @@ button{font:inherit;cursor:pointer}
 .guest .qtd button{width:48px;height:48px;border-radius:50%;border:1px solid color-mix(in srgb,var(--fr) 60%,transparent);background:#fff;color:var(--tx);font:500 24px var(--fn);cursor:pointer}
 .guest .qtd button:disabled{opacity:.35}
 .guest .qtd output{min-width:48px;text-align:center;font:600 28px var(--fn);color:var(--tx)}
+.guest .ac2{display:flex;gap:6px;margin:-2px 0 4px}
+.guest .ac2 button{flex:1;min-height:34px;border-radius:999px;border:1px solid color-mix(in srgb,var(--fr) 55%,transparent);background:#fff;color:var(--tx);font:500 13px var(--fn);cursor:pointer}
+.guest .ac2 button[aria-pressed=true]{background:var(--c1);border-color:var(--c1);color:var(--c1t)}
 .guest .rsDica{margin:4px 0 0;font:500 14px var(--fn);color:var(--tx)}
 .guest #rsAc{display:grid;gap:6px}
 .guest .env{justify-content:center;min-height:52px}
@@ -190,6 +193,7 @@ function render(c){
         <form class="rs" id="rs" hidden novalidate>
           <label for="rsNome">Seu nome</label>
           <input id="rsNome" autocomplete="name" placeholder="Nome e sobrenome" maxlength="80">
+          <div class="ac2" data-i="0"><button type="button" data-t="a" aria-pressed="true">Adulto</button><button type="button" data-t="c" aria-pressed="false">Criança</button></div>
           <label>Quantas pessoas vão, contando com você?</label>
           <div class="qtd"><button type="button" id="rsMenos" aria-label="Menos uma pessoa">−</button><output id="rsQtd">1</output><button type="button" id="rsMais" aria-label="Mais uma pessoa">+</button></div>
           <div id="rsAc"></div>
@@ -206,9 +210,11 @@ function render(c){
   </div>`;
   $("semLocal")?.addEventListener("click", () => $("nota").hidden = false);
   { let q = 1; const key = "rsvp-" + id; const salvo = (() => { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch { return null; } })();
+    const tipos = ["a"];
+    $("rs").addEventListener("click", e => { const b = e.target.closest(".ac2 button"); if (!b) return; const box = b.parentElement, i = +box.dataset.i; tipos[i] = b.dataset.t; box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
     const pinta = () => { $("rsQtd").textContent = q; $("rsMenos").disabled = q <= 1;
       const box = $("rsAc"), atuais = [...box.querySelectorAll("input")].map(i => i.value);
-      if (box.children.length !== q - 1) box.innerHTML = q > 1 ? `<p class="rsDica">Escreva o nome de quem vai com você:</p>` + Array.from({length: q - 1}, (_, i) => `<label for="rsA${i}">Pessoa ${i + 2}</label><input id="rsA${i}" class="rsA" maxlength="80" placeholder="Nome" value="${esc(atuais[i] || "")}">`).join("") : ""; };
+      if (box.children.length !== q - 1) box.innerHTML = q > 1 ? `<p class="rsDica">Escreva o nome de quem vai com você:</p>` + Array.from({length: q - 1}, (_, i) => `<label for="rsA${i}">Pessoa ${i + 2}</label><input id="rsA${i}" class="rsA" maxlength="80" placeholder="Nome" value="${esc(atuais[i] || "")}"><div class="ac2" data-i="${i + 1}"><button type="button" data-t="a" aria-pressed="${tipos[i + 1] !== "c"}">Adulto</button><button type="button" data-t="c" aria-pressed="${tipos[i + 1] === "c"}">Criança</button></div>`).join("") : ""; };
     const ok = (nome, qtd) => { $("rs").hidden = true; $("rsBtn").hidden = true; $("rsOk").hidden = false;
       $("rsOkT").textContent = "Presença confirmada!"; $("rsOkP").textContent = qtd === 1 ? `${nome}. Obrigado!` : `${nome} e mais ${qtd - 1} ${qtd === 2 ? "pessoa" : "pessoas"}. Obrigado!`; };
     if (salvo) ok(salvo.nome, salvo.qtd);
@@ -224,7 +230,7 @@ function render(c){
       const acompanhantes = acs.map(i => i.value.trim());
       $("rsEnv").disabled = true; $("rsMsg").textContent = "Enviando…";
       try {
-        const r = await fetch("/api/publico/" + encodeURIComponent(id) + "/presenca", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({nome, acompanhantes})});
+        const r = await fetch("/api/publico/" + encodeURIComponent(id) + "/presenca", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({nome, acompanhantes, tipos: Array.from({length: 1 + acompanhantes.length}, (_, i) => tipos[i] === "c" ? "c" : "a")})});
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.erro || "Não foi possível confirmar.");
         try { localStorage.setItem(key, JSON.stringify({nome, qtd: q})); } catch {}
