@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITULO}}</title>
+<meta property="og:title" content="{{TITULO}}">
+<meta property="og:description" content="{{DESC}}">
+<meta name="description" content="{{DESC}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{URL}}">
+<meta property="og:site_name" content="Convites Jéssica Faria">
+{{OGIMG}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=Cinzel:wght@500;700&family=Bodoni+Moda:wght@500;700&family=Marcellus&family=Italiana&family=Lora:wght@400;600&family=Great+Vibes&family=Parisienne&family=Allura&family=Alex+Brush&family=Pinyon+Script&family=Dancing+Script:wght@500;700&family=Jost:wght@400;500;600;700&family=Montserrat:wght@400;600&family=Poppins:wght@400;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 Jost,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+.msg{max-width:480px;margin:0 auto;padding:30vh 20px 0;text-align:center}
+.msg h1{font-size:28px;margin:0 0 8px;color:var(--ti)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.guest{--bg:#f6dde6;--fr:#d4af5f;--card:#fffdf9;--tx:#5b3a4c;--ti:#b08a3e;--lb:#a07a30;--ic:#b5718d;--c1:#c97893;--c2:#b8913f;--c1t:#fff;--c2t:#fff;--fn:Jost,sans-serif;--ft:Jost,sans-serif;--rad:999px;--dots:radial-gradient(color-mix(in srgb,var(--fr) 55%,transparent) 1px,transparent 1.4px);min-height:100vh;color:var(--tx);font-family:var(--fn);background:radial-gradient(circle at 15% 10%,color-mix(in srgb,var(--bg) 25%,#fff) 0,transparent 40%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 55%,#fff),var(--bg))}
+.guest .inv{width:100%;max-width:640px;margin:auto;min-height:100vh;padding:8px;background-image:var(--dots);background-size:26px 26px}
+.guest .frame{border:1px solid var(--fr);background:color-mix(in srgb,var(--card) 70%,transparent);border-radius:18px;min-height:calc(100dvh - 16px);padding:10px 10px 14px;display:grid;gap:10px;align-content:start;text-align:center}
+.guest .media{position:relative;display:flex;justify-content:center}
+.guest .media img,.guest .media video{display:block;height:calc(100dvh - 40px);min-height:320px;width:auto;max-width:100%;object-fit:cover;border-radius:24px;background:color-mix(in srgb,var(--bg) 70%,#fff);box-shadow:0 10px 24px rgba(60,30,50,.22)}
+.guest .som{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(30,15,25,.7);color:#fff;border:0;border-radius:999px;font:600 15px var(--fn);min-height:40px;padding:0 16px;white-space:nowrap}
+.guest .info{display:grid;gap:12px;padding:0 2px 8px}
+.guest .info.show{animation:sobe .9s ease}
+@keyframes sobe{from{opacity:.3;transform:translateY(40px)}to{opacity:1;transform:none}}
+.guest .nw{white-space:nowrap;font-size:clamp(15px,4.2vw,16px)!important}
+.guest .sem{font:500 14px var(--fn);color:color-mix(in srgb,var(--tx) 65%,transparent)}
+.guest .ttl,.guest .det{text-wrap:balance}
+.guest .ttl{margin:8px 0 0;font:600 calc(var(--fts,21px) * 1.2)/1.15 var(--ft);color:var(--ti)}
+.guest .corrido{display:block}
+.guest .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px 14px}
+.guest .chips em{font:500 14px var(--fn);font-style:normal;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--ic) 10%,#fff);border:1px solid color-mix(in srgb,var(--ic) 30%,#fff);color:var(--tx)}
+.guest .dados p{gap:4px!important}
+.guest .det{margin:2px 0 0;font:500 calc(var(--fts,21px) * .85)/1.15 var(--ft);color:var(--ti);opacity:.9}
+.guest .orn{display:flex;align-items:center;gap:10px;color:var(--fr);margin:-6px 30px 0}
+.guest .orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--fr),transparent)}
+.guest .dados{display:grid;background:var(--card);border:1px solid var(--fr);outline:1px solid color-mix(in srgb,var(--fr) 45%,transparent);outline-offset:-7px;border-radius:22px;padding:10px 20px;text-align:left;box-shadow:0 10px 26px rgba(60,30,50,.12)}
+.guest .dados>div{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--fr) 25%,transparent)}
+.guest .dados>div:last-child{border-bottom:0}
+.guest .di{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--ic) 12%,#fff);color:var(--ic);border:1px solid color-mix(in srgb,var(--ic) 25%,#fff)}
+.guest .di svg{width:20px;height:20px}
+.guest .dados p{margin:0;display:grid;gap:2px}
+.guest .dados b{font:600 13px var(--fn);color:var(--lb)}
+.guest .dados span{font:400 16px/1.4 var(--fn);color:var(--tx)}
+.guest .it{position:relative;padding-left:14px}
+.guest .it::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--fr)}
+.guest .bts{display:grid;gap:10px}
+.guest .btn{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 14px 0 10px;border-radius:var(--rad);font:600 17px var(--fn);text-decoration:none;width:100%;border:0;transition:transform .15s;cursor:pointer}
+.guest .btn:active{transform:scale(.97)}
+.guest .btn .tx{flex:1;text-align:center}.guest .btn .seta{font-size:22px;opacity:.85}
+.guest .ico{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;flex:none}
+.guest .ico svg{width:18px;height:18px}
+.guest .ok{background:var(--c1);color:var(--c1t);box-shadow:0 8px 20px color-mix(in srgb,var(--c1) 40%,transparent)}
+.guest .ok .ico{background:var(--c1t);color:var(--c1)}
+.guest .go{background:var(--c2);color:var(--c2t);box-shadow:0 8px 20px color-mix(in srgb,var(--c2) 40%,transparent)}
+.guest .go .ico{background:var(--c2t);color:var(--c2)}
+.guest .rs{display:grid;gap:8px;text-align:left;background:var(--card);border:1px solid color-mix(in srgb,var(--fr) 60%,transparent);border-radius:20px;padding:16px}
+.guest .rs label{font:600 14px var(--fn);color:var(--lb)}
+.guest .rs input{font:400 16px var(--fn);color:var(--tx);padding:12px 14px;border:1px solid color-mix(in srgb,var(--fr) 55%,transparent);border-radius:14px;background:#fff;width:100%}
+.guest .rs input:focus{outline:2px solid var(--c1);outline-offset:1px}
+.guest .qtd{display:flex;align-items:center;justify-content:center;gap:18px;margin:2px 0 6px}
+.guest .qtd button{width:48px;height:48px;border-radius:50%;border:1px solid color-mix(in srgb,var(--fr) 60%,transparent);background:#fff;color:var(--tx);font:500 24px var(--fn);cursor:pointer}
+.guest .qtd button:disabled{opacity:.35}
+.guest .qtd output{min-width:48px;text-align:center;font:600 28px var(--fn);color:var(--tx)}
+.guest .env{justify-content:center;min-height:52px}
+.guest .rsMsg{margin:0;min-height:1em;font-size:14px;color:var(--ic);text-align:center}
+.guest .rsOk{display:grid;gap:4px;justify-items:center;padding:16px;border-radius:20px;background:color-mix(in srgb,var(--c1) 10%,#fff);border:1px solid color-mix(in srgb,var(--c1) 35%,#fff)}
+.guest .rsOk b{font:600 18px var(--fn);color:var(--c1)}.guest .rsOk span{font-size:15px;color:var(--tx)}
+.guest .rsTroca{margin-top:6px;background:none;border:0;color:var(--tx);opacity:.7;text-decoration:underline;font:14px var(--fn);cursor:pointer;min-height:40px}
+.guest .nota{margin:0;font-size:15px;color:var(--ic)}
+.guest .foot{font-size:13px;color:color-mix(in srgb,var(--tx) 55%,transparent);margin-top:6px}
+</style>
+</head>
+<body class="guest">
+<div class="msg" id="msg"><h1 id="msgT">Abrindo seu convite…</h1><p id="msgP"></p></div>
+<div class="inv" id="inv" hidden></div>
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const parseD = s => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s||""); return m ? new Date(+m[1], m[2]-1, +m[3], +m[4], +m[5]) : null; };
+const dia = d => { const t = d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}); return t[0].toUpperCase() + t.slice(1); };
+const limpaLinha = l => { l = l.replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").replace(/[.…]+$/, "").trim(); return l ? l[0].toUpperCase() + l.slice(1) : ""; };
+const obsHtml = msg => String(msg).split(/\n+/).map(limpaLinha).filter(Boolean).map(l => {
+  const m = /^([^:]{2,40}):\s*(.+)$/.exec(l), itens = m ? m[2].split(/\s*[,;]\s*|\s+e\s+(?=[^,]*$)/).map(limpaLinha).filter(Boolean) : [];
+  if (m && itens.length > 1) { const it = itens.map(x => x[0].toLowerCase() + x.slice(1)); l = `${m[1]}: ${it.slice(0, -1).join(", ")} e ${it[it.length - 1]}`; }
+  return `<span class="corrido">${esc(l)}.</span>`;
+}).join("");
+const dataCurta = d => d.toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"});
+const semana = d => { const t = d.toLocaleDateString("pt-BR",{weekday:"long"}); return t[0].toUpperCase() + t.slice(1); };
+const hora = d => d.getMinutes() ? `${d.getHours()}h${String(d.getMinutes()).padStart(2,"0")}` : `${d.getHours()}h`;
+const okUrl = u => /^https:\/\//i.test(u||"") ? u : "";
+const cor = (c, d) => /^#[0-9a-f]{6}$/i.test(c||"") ? c : d;
+const ic = {
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.6"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg>'};
+/* ---------- tema (aparência do convite) ---------- */
+const TEMA = [
+  {k:"fundo", n:"Fundo da página", d:"#f6dde6"},
+  {k:"moldura", n:"Moldura e enfeites", d:"#d4af5f"},
+  {k:"cartao", n:"Fundo do cartão", d:"#fffdf9"},
+  {k:"texto", n:"Texto", d:"#5b3a4c"},
+  {k:"titulo", n:"Título", d:"#b08a3e"},
+  {k:"rotulo", n:"Nomes (Data, Horário…)", d:"#a07a30"},
+  {k:"icone", n:"Ícones", d:"#b5718d"},
+  {k:"btn1tx", n:"Letra do botão 1", d:"#ffffff"},
+  {k:"btn2tx", n:"Letra do botão 2", d:"#ffffff"}];
+const TXT = [
+  {k:"tTitulo", n:"Título das informações", d:"Detalhes do evento"},
+  {k:"tBtn1", n:"Texto do botão 1", d:"Confirmar presença"},
+  {k:"tBtn2", n:"Texto do botão 2", d:"Localização"}];
+const FONTES = ["Playfair Display","Cormorant Garamond","Cinzel","Bodoni Moda","Marcellus","Italiana","Lora","Great Vibes","Parisienne","Allura","Alex Brush","Pinyon Script","Dancing Script","Jost","Montserrat","Poppins","Nunito Sans"];
+const CURSIVAS = ["Great Vibes","Parisienne","Allura","Alex Brush","Pinyon Script","Dancing Script"];
+const FORMAS = {pill:"Redondo", soft:"Arredondado", quad:"Quadrado"};
+const TEMA_PAD = Object.assign({fonte:"Jost", fonteTitulo:"Cormorant Garamond", forma:"pill", pontos:"1"}, ...TEMA.map(x => ({[x.k]:x.d})), ...TXT.map(x => ({[x.k]:x.d})));
+const isHex = c => /^#[0-9a-f]{6}$/i.test(c || "");
+function limpaTema(t){
+  if (typeof t === "string") { try { t = JSON.parse(t); } catch { t = {}; } }
+  t = t || {}; const o = {...TEMA_PAD};
+  TEMA.forEach(x => { if (isHex(t[x.k])) o[x.k] = t[x.k].toLowerCase(); });
+  TXT.forEach(x => { if (typeof t[x.k] === "string" && t[x.k].trim()) o[x.k] = t[x.k].trim().slice(0, 60); });
+  if (FONTES.includes(t.fonte) && !CURSIVAS.includes(t.fonte)) o.fonte = t.fonte;
+  if (FONTES.includes(t.fonteTitulo)) o.fonteTitulo = t.fonteTitulo;
+  if (FORMAS[t.forma]) o.forma = t.forma;
+  if (t.pontos === "0") o.pontos = "0";
+  return o;
+}
+const temaVars = (t, c1, c2) => ({
+  "--bg":t.fundo, "--fr":t.moldura, "--card":t.cartao, "--tx":t.texto, "--ti":t.titulo, "--lb":t.rotulo, "--ic":t.icone,
+  "--c1":isHex(c1)?c1:"#c97893", "--c2":isHex(c2)?c2:"#b8913f", "--c1t":t.btn1tx, "--c2t":t.btn2tx,
+  "--fn":`"${t.fonte}",sans-serif`, "--ft":`"${t.fonteTitulo}",serif`, "--fts":CURSIVAS.includes(t.fonteTitulo) ? "30px" : "21px",
+  "--rad":{pill:"999px", soft:"18px", quad:"6px"}[t.forma],
+  "--dots":t.pontos === "0" ? "none" : "radial-gradient(color-mix(in srgb,var(--fr) 55%,transparent) 1px,transparent 1.4px)"});
+const aplicaTema = (el, t, c1, c2) => Object.entries(temaVars(t, c1, c2)).forEach(([k, v]) => el.style.setProperty(k, v));
+const msg = (t, p) => { $("msgT").textContent = t; $("msgP").textContent = p || ""; };
+
+const id = location.pathname.split("/").filter(Boolean)[1] || "";
+fetch("/api/publico/" + encodeURIComponent(id)).then(r => r.ok ? r.json() : null).then(c => {
+  if (!c) return msg("Convite não encontrado", "Confira se o link está completo.");
+  if (c.status === "fim") return msg("Este evento já aconteceu", "Obrigado a todos que celebraram com a gente!");
+  if (c.status !== "on") return msg("Convite indisponível", "Este convite não está disponível no momento.");
+  render(c);
+}).catch(() => msg("Não foi possível abrir", "Verifique sua internet e tente de novo."));
+
+function render(c){
+  $("msg").hidden = true; $("inv").hidden = false;
+  const vid = /^video\//.test(c.mime||"");
+  const src = "/media/" + encodeURIComponent(c.arquivo);
+  const d0 = parseD(c.data);
+  const wa = (c.whats||"").replace(/\D/g,""), waNum = wa.length >= 10 && wa.length <= 11 ? "55"+wa : wa;
+  const zap = "https://wa.me/" + waNum + "?text=" + encodeURIComponent(`Olá! Confirmo minha presença no ${c.titulo || c.tipo}.`);
+  const map = okUrl(c.mapa) || (c.local ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.local) : "");
+  const T = limpaTema(c.tema); aplicaTema(document.body, T, c.corConfirmar, c.corLocal);
+  $("inv").innerHTML = `<div class="frame">
+    <div class="media">${vid ? `<video src="${src}" playsinline autoplay muted controls preload="auto"></video><button class="som" id="som" type="button">Toque para ouvir o som</button>` : `<img src="${src}" alt="Convite">`}</div>
+    <section class="info" id="info">
+      ${c.titulo ? `<h1 class="ttl">${esc(c.titulo.trim().replace(/\s+/g, " ").replace(/(\d+) (\S+)/g, "$1\u00a0$2"))}</h1>` : ""}
+      <h2 class="det" id="det">${esc(T.tTitulo)}</h2>
+      <div class="orn"><i></i><span>✦</span><i></i></div>
+      <div class="dados">
+        <div><i class="di">${ic.cal}</i><p><b>Data</b><span class="nw">${esc(d0 ? dataCurta(d0) : "A informar")}</span>${d0 ? `<small class="sem">${esc(semana(d0))}</small>` : ""}</p></div>
+        <div><i class="di">${ic.clock}</i><p><b>Horário</b><span class="nw">${esc(d0 ? hora(d0) : "A informar")}</span></p></div>
+        <div><i class="di">${ic.pin}</i><p><b>Endereço</b><span>${esc(c.local || "A informar")}</span></p></div>
+        ${c.mensagem ? `<div><i class="di">${ic.info}</i><p><b>Informações importantes</b>${obsHtml(c.mensagem)}</p></div>` : ""}
+      </div>
+      <div class="bts">
+        <button class="btn ok" type="button" id="rsBtn" aria-expanded="false"><i class="ico">${ic.ok}</i><span class="tx">${esc(T.tBtn1)}</span><span class="seta">›</span></button>
+        <form class="rs" id="rs" hidden novalidate>
+          <label for="rsNome">Seu nome</label>
+          <input id="rsNome" autocomplete="name" placeholder="Nome e sobrenome" maxlength="80">
+          <label>Quantas pessoas vão, contando com você?</label>
+          <div class="qtd"><button type="button" id="rsMenos" aria-label="Menos uma pessoa">−</button><output id="rsQtd">1</output><button type="button" id="rsMais" aria-label="Mais uma pessoa">+</button></div>
+          <button class="btn ok env" type="submit" id="rsEnv"><span class="tx">Confirmar</span></button>
+          <p class="rsMsg" id="rsMsg" role="status"></p>
+        </form>
+        <div class="rsOk" id="rsOk" hidden><b id="rsOkT"></b><span id="rsOkP"></span><button type="button" class="rsTroca" id="rsTroca">Alterar minha confirmação</button></div>
+        ${map ? `<a class="btn go" href="${esc(map)}" target="_blank" rel="noopener"><i class="ico">${ic.pin}</i><span class="tx">${esc(T.tBtn2)}</span><span class="seta">›</span></a>`
+              : `<button class="btn go" type="button" id="semLocal"><i class="ico">${ic.pin}</i><span class="tx">${esc(T.tBtn2)}</span><span class="seta">›</span></button>`}
+      </div>
+      <p class="nota" id="nota" hidden>Local ainda não informado.</p>
+      <div class="foot">Convite digital · Jéssica Faria</div>
+    </section>
+  </div>`;
+  $("semLocal")?.addEventListener("click", () => $("nota").hidden = false);
+  { let q = 1; const key = "rsvp-" + id; const salvo = (() => { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch { return null; } })();
+    const pinta = () => { $("rsQtd").textContent = q; $("rsMenos").disabled = q <= 1; };
+    const ok = (nome, qtd) => { $("rs").hidden = true; $("rsBtn").hidden = true; $("rsOk").hidden = false;
+      $("rsOkT").textContent = "Presença confirmada!"; $("rsOkP").textContent = `${nome}, ${qtd === 1 ? "1 pessoa" : qtd + " pessoas"}. Obrigado!`; };
+    if (salvo) ok(salvo.nome, salvo.qtd);
+    $("rsBtn").addEventListener("click", () => { const r = $("rs"); r.hidden = !r.hidden; $("rsBtn").setAttribute("aria-expanded", !r.hidden); if (!r.hidden) { setTimeout(() => r.scrollIntoView({behavior:"smooth", block:"center"}), 50); $("rsNome").focus({preventScroll:true}); } });
+    $("rsMenos").addEventListener("click", () => { q = Math.max(1, q - 1); pinta(); });
+    $("rsMais").addEventListener("click", () => { q = Math.min(30, q + 1); pinta(); });
+    $("rsTroca").addEventListener("click", () => { $("rsOk").hidden = true; $("rs").hidden = false; if (salvo) { $("rsNome").value = salvo.nome; q = salvo.qtd; pinta(); } });
+    $("rs").addEventListener("submit", async e => {
+      e.preventDefault(); const nome = $("rsNome").value.trim();
+      if (nome.length < 2) { $("rsMsg").textContent = "Escreva seu nome."; $("rsNome").focus(); return; }
+      $("rsEnv").disabled = true; $("rsMsg").textContent = "Enviando…";
+      try {
+        const r = await fetch("/api/publico/" + encodeURIComponent(id) + "/presenca", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({nome, qtd: q})});
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.erro || "Não foi possível confirmar.");
+        try { localStorage.setItem(key, JSON.stringify({nome, qtd: q})); } catch {}
+        $("rsMsg").textContent = ""; ok(nome, q);
+      } catch (err) { $("rsMsg").textContent = err.message; }
+      $("rsEnv").disabled = false;
+    });
+    pinta(); }
+  const info = $("info"), det = $("det");
+  const mostra = () => { info.classList.remove("show"); void info.offsetWidth; info.classList.add("show"); setTimeout(() => det.scrollIntoView({behavior:"smooth", block:"start"}), 120); };
+  const v = document.querySelector("video");
+  if (!v) return;
+  v.muted = false;
+  v.play().then(() => $("som")?.remove()).catch(() => { v.muted = true; v.play().catch(()=>{}); });
+  const liga = e => { if (e.target.closest("a")) return; v.muted = false; v.play().catch(()=>{}); $("som")?.remove(); };
+  ["pointerdown","touchstart"].forEach(x => document.addEventListener(x, liga, {once:true, capture:true}));
+  v.addEventListener("volumechange", () => { if (!v.muted) $("som")?.remove(); });
+  let fim = false;
+  const acabou = () => { if (fim) return; fim = true; mostra(); };
+  v.addEventListener("ended", () => { acabou(); v.currentTime = 0; v.play().catch(()=>{}); });
+  v.addEventListener("timeupdate", () => { if (!v.duration) return; if (v.currentTime < 1) fim = false; else if (v.currentTime >= v.duration - 0.6) acabou(); });
+}
+}
+</script>
+</body>
+</html>

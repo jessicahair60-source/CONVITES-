@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Controle de convidados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--rosa:#d4628a;--rosa2:#fbe4ec;--ink:#3d1f33;--soft:#8a5a74;--line:#f3d6e0;--ouro:#b8913f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 Jost,system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#fde4ec 0,#fff 520px) fixed;min-height:100vh}
+[hidden]{display:none!important}
+button,input{font:inherit}
+.w{max-width:620px;margin:auto;padding:28px 16px 60px}
+.sub{font-size:13px;font-weight:600;color:var(--rosa);letter-spacing:.06em;text-transform:uppercase;text-align:center}
+h1{font:600 30px/1.15 "Cormorant Garamond",Georgia,serif;text-align:center;margin:6px 0 2px;text-wrap:balance}
+.quando{text-align:center;color:var(--soft);font-size:15px}
+.cont{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:22px 0 14px}
+.cont div{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 12px;text-align:center;box-shadow:0 8px 22px rgba(212,98,138,.10)}
+.cont b{display:block;font:600 40px/1 "Cormorant Garamond",serif;color:var(--rosa)}
+.cont span{font-size:14px;color:var(--soft)}
+.cont .tot{grid-column:1/-1;background:var(--rosa);border:0;color:#fff}
+.cont .tot b{color:#fff;font-size:56px}.cont .tot span{color:#fff;font-size:15px}
+.tools{display:flex;gap:8px;margin:8px 0 10px}
+.tools input{flex:1;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:16px}
+.tools button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:0 14px;min-height:46px;font-weight:600;color:var(--ink);cursor:pointer}
+.lista{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line)}
+.p:last-child{border-bottom:0}
+.p .n{font-weight:500;font-size:17px}
+.p .q{font:600 15px Jost;color:var(--rosa);background:var(--rosa2);border-radius:999px;padding:3px 12px;white-space:nowrap}
+.p .t{font-size:13px;color:var(--soft)}
+.p .x{background:none;border:0;color:var(--soft);font-size:13px;text-decoration:underline;cursor:pointer;justify-self:end;min-height:32px;padding:0}
+.vazio{padding:28px 18px;text-align:center;color:var(--soft)}
+.msg{text-align:center;color:var(--soft);margin-top:30vh}
+.rod{text-align:center;color:var(--soft);font-size:13px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="w">
+ <p class="msg" id="msg">Carregando…</p>
+ <div id="app" hidden>
+  <div class="sub">Controle de convidados</div>
+  <h1 id="tit"></h1>
+  <div class="quando" id="quando"></div>
+  <div class="cont">
+   <div class="tot"><b id="pessoas">0</b><span>pessoas confirmadas</span></div>
+   <div><b id="conf">0</b><span>confirmações</span></div>
+   <div><b id="hoje">0</b><span>confirmaram hoje</span></div>
+  </div>
+  <div class="tools"><input id="busca" type="search" placeholder="Procurar nome" aria-label="Procurar nome"><button id="copiar" type="button">Copiar lista</button></div>
+  <div class="lista" id="lista"></div>
+  <p class="rod">Atualiza sozinho a cada minuto · Convites da Jéssica</p>
+ </div>
+</div>
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const [, , id, seg] = location.pathname.split("/");
+const api = `/api/mamae/${encodeURIComponent(id || "")}/${encodeURIComponent(seg || "")}`;
+let dados = null, apagar = null;
+const parseD = s => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s||""); return m ? new Date(+m[1], m[2]-1, +m[3], +m[4], +m[5]) : null; };
+const quando = ms => { const d = new Date(ms), h = new Date(); const dia = d.toDateString() === h.toDateString() ? "hoje" : d.toLocaleDateString("pt-BR", {day:"2-digit", month:"2-digit"}); return `${dia} às ${d.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"})}`; };
+async function carrega(){
+  try {
+    const r = await fetch(api, {cache:"no-store"}); if (!r.ok) throw 0;
+    dados = await r.json(); desenha();
+  } catch { if (!dados) $("msg").textContent = "Link inválido. Peça um novo link para a Jéssica."; }
+}
+function desenha(){
+  $("msg").hidden = true; $("app").hidden = false;
+  $("tit").textContent = dados.titulo;
+  const d = parseD(dados.data);
+  $("quando").textContent = d ? d.toLocaleDateString("pt-BR", {weekday:"long", day:"numeric", month:"long"}) + " às " + (d.getMinutes() ? d.getHours() + "h" + String(d.getMinutes()).padStart(2, "0") : d.getHours() + "h") : "";
+  $("pessoas").textContent = dados.pessoas; $("conf").textContent = dados.confirmacoes;
+  const h = new Date().toDateString(); $("hoje").textContent = dados.lista.filter(p => new Date(p.em).toDateString() === h).length;
+  const q = $("busca").value.trim().toLowerCase();
+  const l = dados.lista.filter(p => !q || p.nome.toLowerCase().includes(q));
+  $("lista").innerHTML = !dados.lista.length ? `<div class="vazio">Ainda ninguém confirmou. Assim que alguém confirmar no convite, aparece aqui.</div>`
+    : !l.length ? `<div class="vazio">Nenhum nome encontrado.</div>`
+    : l.map(p => `<div class="p"><span class="n">${esc(p.nome)}</span><span class="q">${p.qtd === 1 ? "1 pessoa" : p.qtd + " pessoas"}</span><span class="t">${esc(quando(p.em))}</span>${apagar === p.em ? `<button class="x" data-sim="${p.em}">Tirar da lista? Toque de novo</button>` : `<button class="x" data-x="${p.em}">Tirar</button>`}</div>`).join("");
+}
+$("busca").addEventListener("input", () => dados && desenha());
+$("lista").addEventListener("click", async e => {
+  const x = e.target.closest("[data-x]"), sim = e.target.closest("[data-sim]");
+  if (x) { apagar = +x.dataset.x; desenha(); setTimeout(() => { apagar = null; desenha(); }, 4000); }
+  if (sim) { await fetch(api + "/" + sim.dataset.sim, {method:"DELETE"}); apagar = null; carrega(); }
+});
+$("copiar").addEventListener("click", async () => {
+  if (!dados) return;
+  const t = `${dados.titulo}\n${dados.pessoas} pessoas confirmadas\n\n` + dados.lista.slice().reverse().map((p, i) => `${i + 1}. ${p.nome} — ${p.qtd}`).join("\n");
+  try { await navigator.clipboard.writeText(t); $("copiar").textContent = "Copiada ✓"; } catch { $("copiar").textContent = "Não deu"; }
+  setTimeout(() => $("copiar").textContent = "Copiar lista", 2200);
+});
+carrega(); setInterval(carrega, 60000);
+}
+</script>
+</body>
+</html>
