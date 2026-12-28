@@ -215,9 +215,7 @@ function paginaConvite(req, res, id) {
   const pic = on ? (c.capa || (/^image\//.test(c.mime || "") ? c.arquivo : "")) : "";
   const vid = on && /^video\//.test(c.mime || "") ? `<meta property="og:video" content="${esc(base + "/media/" + c.arquivo)}"><meta property="og:video:secure_url" content="${esc(base + "/media/" + c.arquivo)}"><meta property="og:video:type" content="${esc(c.mime)}"><meta property="og:video:width" content="720"><meta property="og:video:height" content="1280">` : "";
   const img = vid + (pic ? `<meta property="og:image" content="${esc(base + "/media/" + pic)}"><meta property="og:image:width" content="${c.capaW || 720}"><meta property="og:image:height" content="${c.capaH || 1280}"><meta property="og:image:type" content="image/jpeg"><meta name="twitter:card" content="summary_large_image">` : "");
-  let desc = "Toque para ver o convite e confirmar sua presença";
-  const d = on && /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(c.data || "");
-  if (d) { const dt = new Date(Date.UTC(+d[1], d[2] - 1, +d[3], 12)); const dia = dt.toLocaleDateString("pt-BR", {weekday:"long", day:"numeric", month:"long", timeZone:"UTC"}); desc = `${dia[0].toUpperCase() + dia.slice(1)} às ${+d[4]}h${d[5] !== "00" ? d[5] : ""}${c.local ? " · " + c.local : ""} · Toque para ver o convite e confirmar sua presença`; }
+  const desc = "Convite especial · Toque para abrir";
   res.type("html").send(guestHtml.replace(/{{TITULO}}/g, esc(t)).replace(/{{DESC}}/g, esc(desc)).replace("{{URL}}", esc(base + req.originalUrl)).replace("{{OGIMG}}", img).replace("{{ID}}", esc(id)));
 }
 app.get(["/", "/painel"], (req, res) => {
