@@ -153,6 +153,18 @@ app.get("/api/mamae/:id/:seg", mae, (req, res) => {
   const c = req.conv, l = (presencas[req.params.id] || []).slice().sort((a, b) => b.em - a.em);
   res.json({ titulo: c.titulo || c.tipo, tituloConvite: tituloConvite(c), tipo: c.tipo, data: c.data, local: c.local, arquivo: c.arquivo, mime: c.mime, lista: l.map(({ chave, ...p }) => p), ...resumo(req.params.id) });
 });
+const nomeOk = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 80);
+app.post("/api/mamae/:id/:seg", mae, (req, res) => {
+  const nome = nomeOk(req.body?.nome); if (nome.length < 2) return res.status(400).json({ erro: "Escreva o nome." });
+  const acomp = (Array.isArray(req.body?.acompanhantes) ? req.body.acompanhantes : []).map(nomeOk).filter(n => n.length >= 2).slice(0, 29);
+  const l = presencas[req.params.id] || (presencas[req.params.id] = []);
+  l.push({ nome, chave: nome.toLowerCase() + ":" + Date.now(), qtd: 1 + acomp.length, acompanhantes: acomp, em: Date.now(), manual: true }); saveRsvp(); res.json({ ok: true });
+});
+app.patch("/api/mamae/:id/:seg/:em", mae, (req, res) => {
+  const p = (presencas[req.params.id] || []).find(x => String(x.em) === req.params.em); if (!p) return res.status(404).json({ erro: "Não encontrado." });
+  const acomp = (Array.isArray(req.body?.acompanhantes) ? req.body.acompanhantes : []).map(nomeOk).filter(n => n.length >= 2).slice(0, 29);
+  p.acompanhantes = acomp; p.qtd = 1 + acomp.length; saveRsvp(); res.json({ ok: true });
+});
 app.delete("/api/mamae/:id/:seg/:em", mae, (req, res) => {
   presencas[req.params.id] = (presencas[req.params.id] || []).filter(p => String(p.em) !== req.params.em); saveRsvp(); res.json({ ok: true });
 });

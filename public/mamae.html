@@ -55,6 +55,26 @@ h1{font:600 28px/1.15 "Cormorant Garamond",Georgia,serif;text-align:center;margi
 .vazio{padding:28px 18px;text-align:center;color:var(--soft);font-size:14px}
 .msg{text-align:center;color:var(--soft);margin-top:30vh}
 .rod{text-align:center;color:var(--soft);font-size:12px;margin-top:18px}
+
+.seg{padding:3px!important}.seg button{min-height:34px!important;font-size:13px!important}
+.tools input,.tools select{min-height:40px!important;font-size:15px!important}
+.acoes{display:flex!important;flex-wrap:wrap;gap:6px!important;justify-content:center}
+.acoes button{min-height:34px!important;padding:0 14px!important;font:500 13px Jost!important;border-radius:999px!important;border:1px solid var(--line)!important;background:#fff!important;color:var(--rosa)!important}
+.acoes .pri{background:var(--rosa)!important;border-color:var(--rosa)!important;color:#fff!important}
+.novo{display:grid;gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin:6px 0 10px}
+.novo input,.addf input{padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:400 15px Jost;color:var(--ink);background:#fff;width:100%}
+.nb{display:flex;gap:6px}.nb button,.addf button{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--rosa);font:500 13px Jost;cursor:pointer}
+.nb .pri,.addf .pri{background:var(--rosa);border-color:var(--rosa);color:#fff}
+.p{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+.p .top,.p .bot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.p .bb{display:flex;gap:6px}
+.mb{min-height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--rosa);font:500 12px Jost;cursor:pointer}
+.mb.sim{background:var(--rosa);border-color:var(--rosa);color:#fff}
+.acs{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--rosa2);color:var(--ink);border-radius:999px;padding:3px 4px 3px 10px;font-size:14px}
+.cx{width:22px;height:22px;border-radius:50%;border:0;background:#fff;color:var(--rosa);font-size:14px;line-height:1;cursor:pointer}
+.addf{display:flex;gap:6px}
+.cont .tot b{font-size:38px!important}.cont b{font-size:26px!important}.cont div{padding:12px 10px!important}
 </style>
 </head>
 <body>
@@ -71,7 +91,8 @@ h1{font:600 28px/1.15 "Cormorant Garamond",Georgia,serif;text-align:center;margi
   </div>
   <div class="seg" role="tablist"><button type="button" role="tab" data-v="fam" aria-selected="true">Por confirmação</button><button type="button" role="tab" data-v="nomes" aria-selected="false">Todos os nomes</button></div>
   <div class="tools"><input id="busca" type="search" placeholder="Procurar convidado" aria-label="Procurar convidado"><select id="ordem" aria-label="Ordenar"><option value="rec">Mais recentes</option><option value="az">De A a Z</option></select></div>
-  <div class="acoes"><button id="copiar" type="button" class="pri">Copiar lista de convidados</button><button id="atual" type="button">Atualizar</button></div>
+  <div class="acoes"><button id="novoBtn" type="button" class="pri">+ Incluir convidado</button><button id="copiar" type="button">Copiar lista</button><button id="atual" type="button">Atualizar</button></div>
+  <form class="novo" id="novo" hidden novalidate><input id="novoNome" placeholder="Nome do convidado" maxlength="80"><input id="novoAc" placeholder="Acompanhantes (separe por vírgula)" maxlength="400"><div class="nb"><button type="submit" class="pri">Incluir</button><button type="button" id="novoX">Cancelar</button></div><p id="novoMsg" class="upd"></p></form>
   <p class="upd" id="upd"></p>
   <div class="lista" id="lista"></div>
   <p class="rod">Convites da Jéssica</p>
@@ -83,7 +104,7 @@ const $ = i => document.getElementById(i);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const [, , id, seg] = location.pathname.split("/");
 const api = `/api/mamae/${encodeURIComponent(id || "")}/${encodeURIComponent(seg || "")}`;
-let dados = null, apagar = null, vista = "fam", ultima = 0;
+let dados = null, apagar = null, addEm = null, vista = "fam", ultima = 0;
 const parseD = s => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s||""); return m ? new Date(+m[1], m[2]-1, +m[3], +m[4], +m[5]) : null; };
 const bonito = n => { n = String(n || "").trim(); return n === n.toLowerCase() || n === n.toUpperCase() ? n.toLowerCase().replace(/(^|\s)(\p{L})/gu, (m, e, l) => e + l.toUpperCase()).replace(/ (Da|De|Do|Das|Dos|E) /g, m => m.toLowerCase()) : n; };
 const junta = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
@@ -118,24 +139,47 @@ function desenha(){
   const l = dados.lista.filter(p => !q || sem([p.nome, ...(p.acompanhantes || [])].join(" ")).includes(sem(q))).sort(ord);
   $("lista").innerHTML = !dados.lista.length ? `<div class="vazio">Ainda ninguém confirmou presença. Assim que alguém confirmar pelo convite, o nome aparece aqui.</div>`
     : !l.length ? `<div class="vazio">Nenhum nome encontrado.</div>`
-    : l.map(p => `<div class="p"><span class="n">${esc(bonito(p.nome))}</span><span class="q">${qt(p) === 1 ? "1 pessoa" : qt(p) + " pessoas"}</span>${(p.acompanhantes || []).length ? `<span class="ac"><i>Acompanhantes:</i> ${esc(junta(p.acompanhantes.map(bonito)))}</span>` : ""}<span class="t">Confirmou ${esc(quando(p.em))}</span>${apagar === p.em ? `<button class="x sim" data-sim="${p.em}">Confirmar remoção</button>` : `<button class="x" data-x="${p.em}">Tirar da lista</button>`}</div>`).join("");
+    : l.map(p => `<div class="p" data-em="${p.em}">
+        <div class="top"><span class="n">${esc(bonito(p.nome))}</span><span class="q">${qt(p) === 1 ? "1 pessoa" : qt(p) + " pessoas"}</span></div>
+        ${(p.acompanhantes || []).length ? `<div class="acs">${p.acompanhantes.map((a, i) => `<span class="chip">${esc(bonito(a))}<button type="button" class="cx" data-rm="${i}" aria-label="Tirar ${esc(bonito(a))}">×</button></span>`).join("")}</div>` : ""}
+        ${addEm === p.em ? `<form class="addf" data-add="${p.em}"><input placeholder="Nome do acompanhante" maxlength="80" autofocus><button type="submit" class="pri">Incluir</button></form>` : ""}
+        <div class="bot"><span class="t">${p.manual ? "Incluído por você" : "Confirmou " + esc(quando(p.em))}</span><span class="bb"><button type="button" class="mb" data-inc="${p.em}">+ Incluir</button>${apagar === p.em ? `<button type="button" class="mb sim" data-sim="${p.em}">Confirmar</button>` : `<button type="button" class="mb" data-x="${p.em}">Tirar</button>`}</span></div>
+      </div>`).join("");
 }
 $("busca").addEventListener("input", () => dados && desenha());
 $("ordem").addEventListener("change", () => dados && desenha());
 document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { vista = b.dataset.v; document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-selected", x === b)); dados && desenha(); }));
 $("atual").addEventListener("click", async () => { $("atual").textContent = "Atualizando…"; await carrega(); $("atual").textContent = "Atualizar"; });
 setInterval(() => { if (ultima) { const m = Math.round((Date.now() - ultima) / 60000); $("upd").textContent = m < 1 ? "Atualizado agora" : `Atualizado há ${m} min`; } }, 15000);
+const salvaAc = async (em, acompanhantes) => { await fetch(api + "/" + em, {method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify({acompanhantes})}); await carrega(); };
 $("lista").addEventListener("click", async e => {
-  const x = e.target.closest("[data-x]"), sim = e.target.closest("[data-sim]");
+  const x = e.target.closest("[data-x]"), sim = e.target.closest("[data-sim]"), inc = e.target.closest("[data-inc]"), rm = e.target.closest("[data-rm]");
   if (x) { apagar = +x.dataset.x; desenha(); setTimeout(() => { apagar = null; desenha(); }, 4000); }
   if (sim) { await fetch(api + "/" + sim.dataset.sim, {method:"DELETE"}); apagar = null; carrega(); }
+  if (inc) { addEm = addEm === +inc.dataset.inc ? null : +inc.dataset.inc; desenha(); document.querySelector(".addf input")?.focus(); }
+  if (rm) { const em = +rm.closest(".p").dataset.em, p = dados.lista.find(z => z.em === em); const l = (p.acompanhantes || []).filter((_, i) => i !== +rm.dataset.rm); salvaAc(em, l); }
+});
+$("lista").addEventListener("submit", e => {
+  const f = e.target.closest(".addf"); if (!f) return; e.preventDefault();
+  const v = f.querySelector("input").value.trim(); if (v.length < 2) return;
+  const em = +f.dataset.add, p = dados.lista.find(z => z.em === em); addEm = null; salvaAc(em, [...(p.acompanhantes || []), v]);
+});
+$("novoBtn").addEventListener("click", () => { $("novo").hidden = !$("novo").hidden; if (!$("novo").hidden) $("novoNome").focus(); });
+$("novoX").addEventListener("click", () => { $("novo").hidden = true; });
+$("novo").addEventListener("submit", async e => {
+  e.preventDefault(); const nome = $("novoNome").value.trim();
+  if (nome.length < 2) { $("novoMsg").textContent = "Escreva o nome do convidado."; return; }
+  const acompanhantes = $("novoAc").value.split(",").map(x => x.trim()).filter(x => x.length >= 2);
+  const r = await fetch(api, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({nome, acompanhantes})});
+  if (!r.ok) { $("novoMsg").textContent = "Não foi possível incluir."; return; }
+  $("novoNome").value = ""; $("novoAc").value = ""; $("novoMsg").textContent = ""; $("novo").hidden = true; carrega();
 });
 $("copiar").addEventListener("click", async () => {
   if (!dados) return;
   const nomes = dados.lista.slice().reverse().flatMap(p => { const l = [p.nome, ...(p.acompanhantes || [])].map(bonito); while (l.length < (p.qtd || 1)) l.push(`Acompanhante de ${bonito(p.nome)}`); return l; });
   const t = `${dados.titulo}\n${nomes.length} ${nomes.length === 1 ? "pessoa confirmada" : "pessoas confirmadas"}\n\n` + nomes.map((n, i) => `${i + 1}. ${n}`).join("\n");
   try { await navigator.clipboard.writeText(t); $("copiar").textContent = "Lista copiada"; } catch { $("copiar").textContent = "Não foi possível copiar"; }
-  setTimeout(() => $("copiar").textContent = "Copiar lista de convidados", 2200);
+  setTimeout(() => $("copiar").textContent = "Copiar lista", 2200);
 });
 carrega(); setInterval(carrega, 60000);
 }
