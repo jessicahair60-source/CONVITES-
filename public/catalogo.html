@@ -74,7 +74,9 @@ const src = it => "/media/" + encodeURIComponent(it.arquivo);
 const zap = it => { const n = (D.config.whats || "").replace(/\D/g, ""), num = n.length >= 10 && n.length <= 11 ? "55" + n : n; return "https://wa.me/" + num + "?text=" + encodeURIComponent(`Olá! Vi o catálogo e quero o convite "${it.titulo}"${it.categoria ? " (" + it.categoria + ")" : ""}.`); };
 const play = '<span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
 function desenha(){
-  const cats = [...new Set(D.itens.map(i => i.categoria).filter(Boolean))];
+  const ORDEM = ["Infantil", "15 anos", "Casamento", "Adulto"];
+  const tem = new Set(D.itens.map(i => i.categoria).filter(Boolean));
+  const cats = [...ORDEM.filter(c => tem.has(c)), ...[...tem].filter(c => !ORDEM.includes(c))];
   $("cats").hidden = cats.length < 2;
   const capa = c => { const it = D.itens.find(i => !c || i.categoria === c); if (!it) return ""; return isV(it.mime) ? `<video src="${src(it)}#t=2" muted playsinline preload="metadata"></video>` : `<img src="${src(it)}" alt="" loading="lazy">`; };
   $("cats").innerHTML = ["", ...cats].map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="${c === cat}"><span class="bo"><i>${c ? capa(c) : `<span class="td"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>`}</i></span>${esc(c || "Todos")}</button>`).join("");
