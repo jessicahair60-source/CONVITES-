@@ -132,7 +132,7 @@ const slug = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u03
 function categorias(){ const tem = new Set(D.itens.map(i => i.categoria || "Outros")); return [...ORDEM.filter(c => tem.has(c)), ...[...tem].filter(c => !ORDEM.includes(c))]; }
 function home(){
   const cats = categorias();
-  const capa = c => { const it = D.itens.find(i => (i.categoria || "Outros") === c); return !it ? "" : it.capa ? `<img src="${pos(it)}" alt="" loading="lazy">` : isV(it.mime) ? `<video src="${src(it)}#t=2" muted playsinline preload="metadata"></video>` : `<img src="${src(it)}" alt="" >`; };
+  const capa = c => { const f = (D.config.capas || {})[c]; if (f) return `<img src="/media/${encodeURIComponent(f)}" alt="">`; const it = D.itens.find(i => (i.categoria || "Outros") === c); return !it ? "" : it.capa ? `<img src="${pos(it)}" alt="" loading="lazy">` : isV(it.mime) ? `<video src="${src(it)}#t=2" muted playsinline preload="metadata"></video>` : `<img src="${src(it)}" alt="" >`; };
   $("cats").innerHTML = !cats.length ? `<div class="vazio">Em breve, novos temas.</div>` : cats.map(c => { const n = D.itens.filter(i => (i.categoria || "Outros") === c).length; return `<button type="button" data-c="${esc(c)}"><span class="bo"><i>${capa(c)}</i></span>${esc(c)}<small>${n} ${n === 1 ? "tema" : "temas"}</small></button>`; }).join("");
 }
 function abreCat(c){

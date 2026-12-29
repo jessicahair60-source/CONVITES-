@@ -127,7 +127,7 @@ const CAT_CAMPOS = ["titulo", "categoria", "preco", "descricao"];
 const catLista = (todos) => Object.entries(catalogo.itens).map(([id, c]) => ({ id, ...c })).filter(c => todos || c.ativo !== false).sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0) || (b.criado || 0) - (a.criado || 0));
 app.get("/api/catalogo", need, (req, res) => res.json({ config: catalogo.config, itens: catLista(true) }));
 app.put("/api/catalogo-config", need, (req, res) => {
-  const b = req.body || {}; catalogo.config = { whats: String(b.whats || "").slice(0, 30), titulo: String(b.titulo || "").slice(0, 80), subtitulo: String(b.subtitulo || "").slice(0, 200), insta: String(b.insta || "").replace(/^@/, "").slice(0, 40) };
+  const b = req.body || {}; catalogo.config = { capas: catalogo.config.capas || {}, whats: String(b.whats || "").slice(0, 30), titulo: String(b.titulo || "").slice(0, 80), subtitulo: String(b.subtitulo || "").slice(0, 200), insta: String(b.insta || "").replace(/^@/, "").slice(0, 40) };
   saveCat(); res.json(catalogo.config);
 });
 function salvaItem(req, res) {
@@ -162,7 +162,16 @@ app.delete("/api/catalogo/:id", need, (req, res) => {
   const it = catalogo.itens[req.params.id]; if (it?.arquivo) fs.rm(path.join(UP, it.arquivo), () => {}); if (it?.capa) fs.rm(path.join(UP, it.capa), () => {});
   delete catalogo.itens[req.params.id]; saveCat(); res.json({ ok: true });
 });
-app.get("/api/publico-catalogo", (req, res) => res.json({ config: { titulo: catalogo.config.titulo, subtitulo: catalogo.config.subtitulo, whats: catalogo.config.whats, insta: catalogo.config.insta }, itens: catLista(false).map(({ criado, ...c }) => c) }));
+app.post("/api/catalogo-categoria", need, (req, res, next) => ups(req, res, e => {
+  if (e) return next(e);
+  const cat = String(req.body?.categoria || "").slice(0, 40); if (!cat) return res.status(400).json({ erro: "Categoria inválida" });
+  const capas = catalogo.config.capas || (catalogo.config.capas = {});
+  const arq = req.files?.arquivo?.[0];
+  if (capas[cat]) fs.rm(path.join(UP, capas[cat]), () => {});
+  if (arq && /^image\//.test(arq.mimetype)) capas[cat] = arq.filename; else { if (arq) fs.rm(arq.path, () => {}); delete capas[cat]; }
+  saveCat(); res.json({ capas });
+}));
+app.get("/api/publico-catalogo", (req, res) => res.json({ config: { titulo: catalogo.config.titulo, subtitulo: catalogo.config.subtitulo, whats: catalogo.config.whats, insta: catalogo.config.insta, capas: catalogo.config.capas || {} }, itens: catLista(false).map(({ criado, ...c }) => c) }));
 app.get("/catalogo", (req, res) => res.sendFile(path.join(__dirname, "public", "catalogo.html")));
 
 const PAD = path.join(DATA, "padrao.json");

@@ -143,6 +143,13 @@ input,select,textarea{background:#fff7f9!important;border-color:#f3cfdb!importan
 .oc{opacity:.5}
 
 .hcat{display:inline-flex;align-items:center;gap:8px;margin-top:10px;background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px;text-decoration:none;max-width:100%}.hcat span{font-weight:600;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.cfotos{display:grid;gap:8px;margin-top:6px}
+.cf{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff7f9;border:1px solid var(--line);border-radius:16px;padding:8px 10px}
+.cb{width:56px;height:56px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#f5b4c7,var(--plum),#b8913f);display:block}
+.cb img{width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid #fff;display:block;background:#fde2ea}
+.cb:empty{background:#f3dce4;box-shadow:inset 0 0 0 3px #fff7f9}
+.cf b{font-size:15px}.cfa{display:flex;gap:6px}.cfa button{min-height:34px;padding:0 12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -280,7 +287,11 @@ input,select,textarea{background:#fff7f9!important;border-color:#f3cfdb!importan
    <button class="ghost" type="button" id="mX" style="width:100%;margin-top:8px" hidden>Cancelar edição</button>
    <p class="msg" id="mMsg"></p>
   </form>
-  <h3 class="sec"><b>2</b>Apresentação do catálogo</h3>
+  <h3 class="sec"><b>2</b>Fotos das categorias</h3>
+  <p class="hint">A foto que aparece em cada bolinha do catálogo. Sem foto, uso a imagem do primeiro tema da categoria.</p>
+  <div class="cfotos" id="cFotos"></div>
+  <input id="cArq" type="file" accept="image/*" hidden>
+  <h3 class="sec"><b>3</b>Apresentação do catálogo</h3>
   <form id="cfgF" autocomplete="off">
    <label for="cfgTit">Título</label><input id="cfgTit" placeholder="Convites em vídeo" maxlength="80">
    <label for="cfgSub">Texto de apresentação</label><textarea id="cfgSub" maxlength="200" placeholder="Escolha o seu modelo. Cada convite é feito com o nome, a data e os detalhes da sua festa."></textarea>
@@ -598,7 +609,29 @@ async function carregaCat(){
   $("catZap").href = "https://wa.me/?text=" + encodeURIComponent(`Veja os temas de convite em vídeo e escolha o seu:\n${catUrl()}`);
   desenhaCat();
 }
+const CATS = ["Infantil", "Chás", "15 anos", "Casamento", "Adulto"];
+let cAlvo = null;
+function desenhaFotos(){
+  const capas = (CAT.config && CAT.config.capas) || {};
+  $("cFotos").innerHTML = CATS.map(c => { const f = capas[c], it = CAT.itens.find(i => i.categoria === c);
+    const img = f ? `<img src="/media/${encodeURIComponent(f)}" alt="">` : it?.capa ? `<img src="/media/${encodeURIComponent(it.capa)}" alt="" style="opacity:.55">` : "";
+    return `<div class="cf"><span class="cb">${img}</span><b>${esc(c)}</b><span class="cfa"><button type="button" class="ghost" data-cf="${esc(c)}">${f ? "Trocar" : "Colocar foto"}</button>${f ? `<button type="button" class="ghost" data-cr="${esc(c)}">Tirar</button>` : ""}</span></div>`; }).join("");
+}
+$("cFotos").addEventListener("click", async e => {
+  const t = e.target.closest("[data-cf]"), r = e.target.closest("[data-cr]");
+  if (t) { cAlvo = t.dataset.cf; $("cArq").value = ""; $("cArq").click(); }
+  if (r) { const fd = new FormData(); fd.append("categoria", r.dataset.cr); r.textContent = "…"; const x = await fetch("/api/catalogo-categoria", {method:"POST", body: fd}); const j = await x.json().catch(() => ({})); if (x.ok) { CAT.config.capas = j.capas; desenhaFotos(); } }
+});
+$("cArq").addEventListener("change", async () => {
+  const f = $("cArq").files[0]; if (!f || !cAlvo) return;
+  const b = $("cFotos").querySelector(`[data-cf="${CSS.escape(cAlvo)}"]`); if (b) b.textContent = "Enviando…";
+  const fd = new FormData(); fd.append("categoria", cAlvo); fd.append("arquivo", f);
+  const x = await fetch("/api/catalogo-categoria", {method:"POST", body: fd}); const j = await x.json().catch(() => ({}));
+  if (x.status === 401) return showLogin();
+  if (x.ok) { CAT.config.capas = j.capas; } desenhaFotos();
+});
 function desenhaCat(){
+  desenhaFotos();
   $("mQtd").textContent = CAT.itens.length ? `(${CAT.itens.length})` : "";
   $("mLista").innerHTML = !CAT.itens.length ? `<div class="empty">Nenhum tema ainda. Adicione o primeiro no formulário.</div>` : CAT.itens.map((it, k) => `<article class="c ${it.ativo === false ? "oc" : ""}" data-id="${esc(it.id)}">
     <div class="th">${thumb(it)}</div>
