@@ -282,6 +282,34 @@ body{background:radial-gradient(120% 60% at 50% 0,#fbe3ec 0,#fdf1f5 45%,#fffaf8 
 .quero:active{background:linear-gradient(135deg,#e2799f,#c9507c)!important;color:#fff!important}
 @media (prefers-reduced-motion:reduce){.exp::after,.fale a::after{animation:none;display:none}}
 .bd>.quero,.quero{position:relative!important}
+/* ---- rosé (combina com o dourado), letras maiores, como comprar ---- */
+:root{--rosa:#b8667a;--rosaG:linear-gradient(135deg,#d9a0a6 0%,#c27a87 45%,#9e5466 100%)}
+.cel .tela{background:#f6e7ea}.cel video{width:100%;height:100%;object-fit:cover;display:block}
+body{font-size:16px}
+.sub2{font-size:15.5px}
+.hero .sub{font-size:13px}
+.ben li{font-size:clamp(14.5px,3.9vw,16.5px)!important}
+.ben li i{width:30px;height:30px}
+.incl{font-size:14px}
+.preco{font-size:13.5px}.preco b{font-size:23px;background:var(--rosaG);-webkit-background-clip:text;background-clip:text;color:transparent}
+.exp,.fale a,.ver .va a{background:var(--rosaG)!important;font-size:14px!important;box-shadow:0 10px 22px rgba(158,84,102,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+.exp{min-height:52px}
+.demoapp{font-size:14px}
+.bolas button{font-size:15.5px!important}
+.bd h2{font-size:15.5px!important}
+.pr{font-size:15px!important}
+.quero{font-size:12.5px!important;color:#9e5466!important;min-height:42px!important}
+.quero:active{background:var(--rosaG)!important}
+.fale span{font-size:15px}
+.rod{font-size:13.5px}
+.volta small{font-size:12.5px}
+.th .pl,.cel .pl{color:#b8667a}
+.como{list-style:none;margin:0 0 16px;padding:12px 14px;display:grid;gap:8px;background:#fffaf6;border-radius:16px;position:relative}
+.como::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--ouroM);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.como li{display:flex;align-items:center;gap:10px;font:500 14.5px/1.3 Jost;color:var(--ink)}
+.como li b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ouroM);color:#fff;display:grid;place-items:center;font:700 13px Jost}
+.como em{font-style:normal;font-weight:600;color:#9e5466}
+@media(min-width:768px){.como{grid-template-columns:repeat(3,1fr);max-width:900px;margin-left:auto;margin-right:auto}}
 </style>
 </head>
 <body>
@@ -297,7 +325,7 @@ body{background:radial-gradient(120% 60% at 50% 0,#fbe3ec 0,#fdf1f5 45%,#fffaf8 
   <section class="oferta" aria-labelledby="ofT">
    <h2 id="ofT">Muito mais que um convite</h2>
    <div class="of">
-    <button type="button" class="cel" id="cdVideo" aria-label="Assistir ao convite do Gael"><span class="tela"><img id="cdVideoImg" src="/static/demo-convite.jpg" alt="" draggable="false"></span><span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
+    <button type="button" class="cel" id="cdVideo" aria-label="Assistir ao convite do Gael"><span class="tela"><img id="cdVideoImg" src="/static/demo-convite.jpg" alt="" draggable="false"><video id="cdVideoV" muted playsinline loop preload="none" poster="/static/demo-convite.jpg" disablepictureinpicture hidden></video></span><span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
     <div class="ben">
      <ul>
       <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></svg></i>Vídeo personalizado</li>
@@ -316,6 +344,7 @@ body{background:radial-gradient(120% 60% at 50% 0,#fbe3ec 0,#fdf1f5 45%,#fffaf8 
  </section>
  <section id="vCat" hidden>
   <div class="volta"><button type="button" id="voltar" aria-label="Voltar para as categorias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><h2 id="catNome"></h2><small id="catQtd"></small></div><span></span></div>
+  <ol class="como"><li><b>1</b><span>Escolha o tema</span></li><li><b>2</b><span>Toque em <em>Quero este tema</em> e envie os dados da festa</span></li><li><b>3</b><span>Receba seu convite pronto</span></li></ol>
   <div class="grid" id="grid"></div>
  </section>
  <section class="fale" id="fale" hidden><b>Não achou o tema que queria?</b><span>Eu crio um convite do jeitinho que você imaginou.</span><a id="faleZap" target="_blank" rel="noopener">Falar no WhatsApp</a></section>
@@ -362,17 +391,17 @@ $("grid").addEventListener("click", e => {
   const it = D.itens.find(x => x.id === b.dataset.v); if (it) abreTema(it);
 });
 function abreTema(it){
-  $("verM").innerHTML = `<div class="vbox">${isV(it.mime) ? `<video src="${src(it)}" playsinline autoplay loop disablepictureinpicture controlslist="nodownload noplaybackrate"></video>` : `<img src="${src(it)}" alt="" draggable="false">`}</div>`;
+  $("verM").innerHTML = `<div class="vbox">${isV(it.mime) ? `<video src="${src(it)}" ${it.capa ? `poster="${pos(it)}"` : ""} playsinline autoplay loop disablepictureinpicture controlslist="nodownload noplaybackrate"></video>` : `<img src="${src(it)}" alt="" draggable="false">`}</div>`;
   $("verT").textContent = it.titulo + (it.preco ? " · " + it.preco : "");
   $("verQ").hidden = !D.config.whats; $("verQ").href = zap(it);
   $("ver").hidden = false; document.documentElement.style.overflow = "hidden"; const v = $("verM").querySelector("video"); if (v) { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(()=>{}); }); }
 }
 function demo(){
   const g = D.demo, im = $("cdVideoImg");
-  if (g && g.capa) im.src = "/media/" + encodeURIComponent(g.capa);
+  if (g && isV(g.mime)) { const mv = $("cdVideoV"); mv.src = "/media/" + encodeURIComponent(g.arquivo) + "#t=0.1"; mv.hidden = false; im.hidden = true; mv.addEventListener("error", () => { mv.hidden = true; im.hidden = false; }); try { new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? mv.play().catch(()=>{}) : mv.pause())).observe(mv); } catch { mv.play().catch(()=>{}); } }
   $("cdVideo").onclick = () => {
     if (!g) { window.open("https://gael.convitedafesta.com.br", "_blank", "noopener"); return; }
-    $("verM").innerHTML = `<div class="vbox">${isV(g.mime) ? `<video src="/media/${encodeURIComponent(g.arquivo)}" playsinline autoplay loop disablepictureinpicture controlslist="nodownload noplaybackrate"></video>` : `<img src="/media/${encodeURIComponent(g.arquivo)}" alt="" draggable="false">`}</div>`;
+    $("verM").innerHTML = `<div class="vbox">${isV(g.mime) ? `<video src="/media/${encodeURIComponent(g.arquivo)}" poster="/static/demo-convite.jpg" playsinline autoplay loop disablepictureinpicture controlslist="nodownload noplaybackrate"></video>` : `<img src="/media/${encodeURIComponent(g.arquivo)}" alt="" draggable="false">`}</div>`;
     $("verT").textContent = "Convite do Gael"; $("verQ").hidden = true;
     $("ver").hidden = false; document.documentElement.style.overflow = "hidden";
     const v = $("verM").querySelector("video"); if (v) { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(()=>{}); }); }
