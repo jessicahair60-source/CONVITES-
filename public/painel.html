@@ -141,6 +141,8 @@ input,select,textarea{background:#fff7f9!important;border-color:#f3cfdb!importan
 .catH{font:700 20px "Nunito Sans",sans-serif;margin:0 0 12px}.catH span{color:var(--soft);font-weight:600;font-size:15px}
 .c .preco{font-weight:700;color:var(--ink)}
 .oc{opacity:.5}
+
+.hcat{display:inline-flex;align-items:center;gap:8px;margin-top:10px;background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px;text-decoration:none;max-width:100%}.hcat span{font-weight:600;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -161,7 +163,7 @@ input,select,textarea{background:#fff7f9!important;border-color:#f3cfdb!importan
 <div id="app" hidden>
 <header class="top">
  <div class="w">
-  <div><h1>Convites Jéssica Faria</h1><p>Suba o convite, escolha as cores e envie pelo WhatsApp.</p></div>
+  <div><h1>Convites Jéssica Faria</h1><p>Suba o convite, escolha as cores e envie pelo WhatsApp.</p><a class="hcat" id="hdrCat" target="_blank" rel="noopener">Catálogo <span id="hdrCatU"></span></a></div>
   <div class="n"><b id="qtd">–</b>convites<br><button class="sair" id="sair">Sair</button></div>
  </div>
 </header>
@@ -309,7 +311,7 @@ function pintaDom(){ $("endDom").textContent = "." + (DOM || location.hostname);
 $("endereco").addEventListener("input", e => { const v = e.target.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9-]+/g, "-").replace(/^-+/, "").slice(0, 40); if (v !== e.target.value) e.target.value = v; });
 async function boot(){
   const me = await fetch("/api/me").then(r => r.json()).catch(() => ({}));
-  DOM = me.dominio || ""; pintaDom();
+  DOM = me.dominio || ""; pintaDom(); $("hdrCat").href = catUrl(); $("hdrCatU").textContent = catUrl().replace(/^https?:\/\//, "");
   if (me.logado) { $("login").hidden = true; $("app").hidden = false; load(); return; }
   showLogin();
   if (!me.temSenha) { $("lgT").textContent = "Criar sua senha"; $("lgP").textContent = "Primeiro acesso: crie a sua senha (mínimo 6 caracteres). Guarde bem."; $("lgB").textContent = "Criar senha e entrar"; $("senha").autocomplete = "new-password"; }

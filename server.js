@@ -139,6 +139,16 @@ function salvaItem(req, res) {
   if (!it.arquivo) return res.status(400).json({ erro: "Escolha o vídeo ou a imagem do modelo." });
   if (!it.titulo.trim()) return res.status(400).json({ erro: "Dê um nome para o modelo." });
   catalogo.itens[id] = it; saveCat(); res.json({ id, ...it });
+  if (arq || !it.capa) capaCat(id);
+}
+async function capaCat(id) {
+  const it = catalogo.itens[id]; if (!it?.arquivo) return;
+  const nome = crypto.randomBytes(10).toString("hex") + ".jpg", out = path.join(UP, nome), src = path.join(UP, it.arquivo);
+  const args = /^video\//.test(it.mime || "") ? ["-y", "-v", "error", "-ss", "2", "-i", src, "-vf", "scale=540:-2", "-frames:v", "1", "-q:v", "4", out] : ["-y", "-v", "error", "-i", src, "-vf", "scale='min(540,iw)':-2", "-frames:v", "1", "-q:v", "4", out];
+  if (await run("ffmpeg", args) === null || !fs.existsSync(out)) return;
+  if (catalogo.itens[id] !== it) return fs.rm(out, () => {});
+  if (it.capa) fs.rm(path.join(UP, it.capa), () => {});
+  it.capa = nome; saveCat();
 }
 app.post("/api/catalogo", need, (req, res, next) => ups(req, res, e => e ? next(e) : salvaItem(req, res)));
 app.put("/api/catalogo/:id", need, (req, res, next) => ups(req, res, e => e ? next(e) : salvaItem(req, res)));
@@ -149,7 +159,7 @@ app.patch("/api/catalogo/:id", need, (req, res) => {
   saveCat(); res.json({ id: req.params.id, ...it });
 });
 app.delete("/api/catalogo/:id", need, (req, res) => {
-  const it = catalogo.itens[req.params.id]; if (it?.arquivo) fs.rm(path.join(UP, it.arquivo), () => {});
+  const it = catalogo.itens[req.params.id]; if (it?.arquivo) fs.rm(path.join(UP, it.arquivo), () => {}); if (it?.capa) fs.rm(path.join(UP, it.capa), () => {});
   delete catalogo.itens[req.params.id]; saveCat(); res.json({ ok: true });
 });
 app.get("/api/publico-catalogo", (req, res) => res.json({ config: { titulo: catalogo.config.titulo, subtitulo: catalogo.config.subtitulo, whats: catalogo.config.whats, insta: catalogo.config.insta }, itens: catLista(false).map(({ criado, ...c }) => c) }));
@@ -231,7 +241,7 @@ async function proxima() {
   }
   rodando = false;
 }
-setTimeout(() => Object.entries(convites).forEach(([id, c]) => { if (c.arquivo && c.capaV !== CAPA_V) gerarCapa(id); }), 2000);
+setTimeout(() => { Object.entries(convites).forEach(([id, c]) => { if (c.arquivo && c.capaV !== CAPA_V) gerarCapa(id); }); Object.entries(catalogo.itens).forEach(([id, it]) => { if (it.arquivo && !it.capa) capaCat(id); }); }, 2000);
 
 // ---------- convidado ----------
 const parseD = s => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s || ""); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4] + 3, +m[5]) : null; }; // horário de Brasília (UTC-3)
