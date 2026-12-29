@@ -4,9 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fdeef3">
-<title>Catálogo de convites</title>
-<meta property="og:title" content="Catálogo de convites digitais">
-<meta property="og:description" content="Escolha o seu convite em vídeo">
+<title>Catálogo · Convites da Jéssica</title>
+<meta name="description" content="Convites em vídeo, site interativo e app de confirmação de presença. A partir de R$ 49,90.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Convites da Jéssica">
+<meta property="og:title" content="Catálogo · Convites da Jéssica">
+<meta property="og:description" content="Vídeos cinematográficos · Toque para ver os temas">
+<meta property="og:url" content="{{URL}}">
+<meta property="og:image" content="{{BASE}}/static/catalogo-capa.jpg?v=1">
+<meta property="og:image:secure_url" content="{{BASE}}/static/catalogo-capa.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Catálogo Convites da Jéssica">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{BASE}}/static/catalogo-capa.jpg?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600&family=Marcellus&display=swap" rel="stylesheet">
 <style>
@@ -511,7 +523,7 @@ $("ver").addEventListener("click", e => { if (e.target === $("ver")) fecha(); })
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("ver").hidden) fecha(); });
 fetch("/api/publico-catalogo").then(r => r.json()).then(d => {
   D = d;
-  if (d.config.titulo) { $("tit").textContent = d.config.titulo; document.title = d.config.titulo; }
+  if (d.config.titulo) { $("tit").textContent = d.config.titulo; }
   if (d.config.subtitulo) { $("intro").textContent = d.config.subtitulo; $("intro").hidden = false; }
   const ig = d.config.insta || "jessica.convitescinema";
   if (d.config.whats) { const n = d.config.whats.replace(/\D/g, ""), num = n.length >= 10 && n.length <= 11 ? "55" + n : n; $("faleZap").href = "https://wa.me/" + num + "?text=" + encodeURIComponent("Olá! Vi o catálogo e quero um convite personalizado."); $("fale").hidden = false; }

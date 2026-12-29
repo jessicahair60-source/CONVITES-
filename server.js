@@ -204,7 +204,12 @@ app.post("/api/catalogo-categoria", need, (req, res, next) => ups(req, res, e =>
   saveCat(); res.json({ capas });
 }));
 app.get("/api/publico-catalogo", (req, res) => res.json({ config: { titulo: catalogo.config.titulo, subtitulo: catalogo.config.subtitulo, whats: catalogo.config.whats, insta: catalogo.config.insta, capas: catalogo.config.capas || {}, categorias: catalogo.config.categorias || CATS_PADRAO }, itens: catLista(false).map(({ criado, ...c }) => c), demo: (() => { const g = Object.values(convites).find(c => c.endereco === "gael" && c.arquivo); return g ? { arquivo: g.arquivo, mime: g.mime, capa: g.capa } : null; })() }));
-app.get("/catalogo", (req, res) => res.sendFile(path.join(__dirname, "public", "catalogo.html")));
+function paginaCatalogo(req, res) {
+  const base = "https://" + String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
+  const html = fs.readFileSync(path.join(__dirname, "public", "catalogo.html"), "utf8").replace(/{{BASE}}/g, base).replace(/{{URL}}/g, base + (req.path === "/" ? "/" : req.path));
+  res.set("Cache-Control", "no-cache").type("html").send(html);
+}
+app.get("/catalogo", paginaCatalogo);
 
 const PAD = path.join(DATA, "padrao.json");
 app.get("/api/padrao", need, (req, res) => res.json(load(PAD, {})));
@@ -349,7 +354,7 @@ app.get(["/", "/painel"], (req, res) => {
   const sub = String(req.headers.host || "").split(":")[0].toLowerCase().split(".")[0];
   const achou = req.path === "/" && sub && !RESERVADOS.includes(sub) && bySlug(sub);
   if (achou) return paginaConvite(req, res, achou[0]);
-  if (req.path === "/" && sub === "catalogo") return res.sendFile(path.join(__dirname, "public", "catalogo.html"));
+  if (req.path === "/" && sub === "catalogo") return paginaCatalogo(req, res);
   res.sendFile(path.join(__dirname, "public", "painel.html"));
 });
 app.get("/saude", (req, res) => res.send("ok"));
