@@ -63,7 +63,7 @@ app.post("/api/login", (req, res) => {
 app.get("/api/me", (req, res) => res.json({ logado: logged(req), temSenha: !!auth.hash, dominio: dominioDe(req) }));
 app.post("/api/logout", (req, res) => { res.setHeader("Set-Cookie", "sess=; Path=/; Max-Age=0"); res.json({ ok: true }); });
 
-const RESERVADOS = ["www", "painel", "admin", "api", "app", "mail", "convites"];
+const RESERVADOS = ["www", "painel", "admin", "api", "app", "mail", "convites", "catalogo"];
 const slugify = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "");
 const slugLivre = (s, id) => s && !RESERVADOS.includes(s) && !Object.entries(convites).some(([k, c]) => k !== id && c.endereco === s);
 const dominioDe = req => { if (process.env.DOMINIO) return process.env.DOMINIO.toLowerCase(); const h = String(req.headers.host || "").split(":")[0].toLowerCase(); const p = h.split("."); if (p.length >= 3 && (RESERVADOS.includes(p[0]) || bySlug(p[0]))) return p.slice(1).join("."); return h; };
@@ -118,6 +118,42 @@ app.delete("/api/convites/:id", need, (req, res) => {
   if (c.capa) fs.rm(path.join(UP, c.capa), () => {});
   delete convites[req.params.id]; delete presencas[req.params.id]; saveDb(); saveRsvp(); res.json({ ok: true });
 });
+
+// ---------- catálogo (portfólio) ----------
+const CAT = path.join(DATA, "catalogo.json");
+let catalogo = load(CAT, { config: {}, itens: {} });
+const saveCat = () => save(CAT, catalogo);
+const CAT_CAMPOS = ["titulo", "categoria", "preco", "descricao"];
+const catLista = (todos) => Object.entries(catalogo.itens).map(([id, c]) => ({ id, ...c })).filter(c => todos || c.ativo !== false).sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0) || (b.criado || 0) - (a.criado || 0));
+app.get("/api/catalogo", need, (req, res) => res.json({ config: catalogo.config, itens: catLista(true) }));
+app.put("/api/catalogo-config", need, (req, res) => {
+  const b = req.body || {}; catalogo.config = { whats: String(b.whats || "").slice(0, 30), titulo: String(b.titulo || "").slice(0, 80), subtitulo: String(b.subtitulo || "").slice(0, 200), insta: String(b.insta || "").replace(/^@/, "").slice(0, 40) };
+  saveCat(); res.json(catalogo.config);
+});
+function salvaItem(req, res) {
+  const id = req.params.id || crypto.randomBytes(5).toString("hex"), old = catalogo.itens[id];
+  if (req.params.id && !old) return res.status(404).json({ erro: "Não encontrado" });
+  const it = { ...(old || { criado: Date.now(), ativo: true, ordem: -Date.now() }), ...Object.fromEntries(CAT_CAMPOS.map(k => [k, String(req.body?.[k] ?? "").slice(0, 1000)])) };
+  const arq = req.files?.arquivo?.[0];
+  if (arq) { if (old?.arquivo) fs.rm(path.join(UP, old.arquivo), () => {}); it.arquivo = arq.filename; it.mime = arq.mimetype; }
+  if (!it.arquivo) return res.status(400).json({ erro: "Escolha o vídeo ou a imagem do modelo." });
+  if (!it.titulo.trim()) return res.status(400).json({ erro: "Dê um nome para o modelo." });
+  catalogo.itens[id] = it; saveCat(); res.json({ id, ...it });
+}
+app.post("/api/catalogo", need, (req, res, next) => ups(req, res, e => e ? next(e) : salvaItem(req, res)));
+app.put("/api/catalogo/:id", need, (req, res, next) => ups(req, res, e => e ? next(e) : salvaItem(req, res)));
+app.patch("/api/catalogo/:id", need, (req, res) => {
+  const it = catalogo.itens[req.params.id]; if (!it) return res.status(404).json({ erro: "Não encontrado" });
+  if ("ativo" in (req.body || {})) it.ativo = !!req.body.ativo;
+  if ("ordem" in (req.body || {})) it.ordem = Number(req.body.ordem) || 0;
+  saveCat(); res.json({ id: req.params.id, ...it });
+});
+app.delete("/api/catalogo/:id", need, (req, res) => {
+  const it = catalogo.itens[req.params.id]; if (it?.arquivo) fs.rm(path.join(UP, it.arquivo), () => {});
+  delete catalogo.itens[req.params.id]; saveCat(); res.json({ ok: true });
+});
+app.get("/api/publico-catalogo", (req, res) => res.json({ config: { titulo: catalogo.config.titulo, subtitulo: catalogo.config.subtitulo, whats: catalogo.config.whats, insta: catalogo.config.insta }, itens: catLista(false).map(({ criado, ...c }) => c) }));
+app.get("/catalogo", (req, res) => res.sendFile(path.join(__dirname, "public", "catalogo.html")));
 
 const PAD = path.join(DATA, "padrao.json");
 app.get("/api/padrao", need, (req, res) => res.json(load(PAD, {})));
@@ -236,6 +272,7 @@ app.get(["/", "/painel"], (req, res) => {
   const sub = String(req.headers.host || "").split(":")[0].toLowerCase().split(".")[0];
   const achou = req.path === "/" && sub && !RESERVADOS.includes(sub) && bySlug(sub);
   if (achou) return paginaConvite(req, res, achou[0]);
+  if (req.path === "/" && sub === "catalogo") return res.sendFile(path.join(__dirname, "public", "catalogo.html"));
   res.sendFile(path.join(__dirname, "public", "painel.html"));
 });
 app.get("/saude", (req, res) => res.send("ok"));

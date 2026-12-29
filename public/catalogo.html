@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catálogo de convites</title>
+<meta property="og:title" content="Catálogo de convites digitais">
+<meta property="og:description" content="Escolha o seu convite em vídeo">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--rosa:#d4628a;--rosa2:#fdeaf0;--ink:#3d1f33;--soft:#8a6a7c;--line:#f3dce4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:400 15px/1.5 Jost,system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#fde8ef 0,#fff 420px) fixed;min-height:100vh}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.w{max-width:960px;margin:auto;padding:30px 14px 50px}
+.sub{font:500 13px Jost;color:var(--rosa);text-align:center}
+h1{font:600 32px/1.1 "Cormorant Garamond",Georgia,serif;text-align:center;margin:6px 0 6px;text-wrap:balance}
+.intro{text-align:center;color:var(--soft);max-width:52ch;margin:0 auto 18px;font-size:15px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 6px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--soft);font:500 13px Jost}
+.cats button[aria-pressed=true]{background:var(--rosa);border-color:var(--rosa);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}}
+.it{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.th{position:relative;aspect-ratio:9/16;background:var(--rosa2);border:0;padding:0;display:block;width:100%}
+.th video,.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th .pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;color:var(--rosa);box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.th .pl svg{width:20px;height:20px;margin-left:3px}
+.bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.cat{font:500 11px Jost;color:var(--rosa)}
+.bd h2{font:500 16px/1.25 Jost;margin:0}
+.pr{font:600 15px Jost;color:var(--ink)}
+.ds{font-size:13px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.quero{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:38px;border-radius:999px;background:var(--rosa);color:#fff;font:500 13px Jost;text-decoration:none}
+.bd .quero{margin-top:auto}.bd>:last-child.quero{position:relative;top:4px}
+.vazio{text-align:center;color:var(--soft);padding:40px 10px}
+.rod{text-align:center;color:var(--soft);font-size:13px;margin-top:26px}
+.rod a{color:var(--rosa);text-decoration:none;font-weight:500}
+.ver{position:fixed;inset:0;z-index:9;background:rgba(20,8,16,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:12px}
+.ver video,.ver img{max-width:100%;max-height:calc(100dvh - 140px);border-radius:18px;display:block}
+.ver .vt{color:#fff;font:500 16px Jost;text-align:center}
+.ver .va{display:flex;gap:8px}
+.ver .va a,.ver .va button{min-height:42px;padding:0 18px;border-radius:999px;border:0;font:500 14px Jost;text-decoration:none;display:flex;align-items:center}
+.ver .va a{background:var(--rosa);color:#fff}.ver .va button{background:#fff;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="w">
+ <div class="sub">Catálogo</div>
+ <h1 id="tit">Convites em vídeo</h1>
+ <p class="intro" id="intro">Escolha o seu modelo. Cada convite é feito com o nome, a data e os detalhes da sua festa.</p>
+ <div class="cats" id="cats" role="toolbar" aria-label="Categorias"></div>
+ <div class="grid" id="grid"><div class="vazio">Carregando modelos…</div></div>
+ <p class="rod" id="rod"></p>
+</div>
+<div class="ver" id="ver" hidden role="dialog" aria-modal="true" aria-label="Modelo"><div id="verM"></div><div class="vt" id="verT"></div><div class="va"><a id="verQ" target="_blank" rel="noopener">Quero este convite</a><button type="button" id="verX">Fechar</button></div></div>
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let D = {config:{}, itens:[]}, cat = "";
+const isV = m => /^video\//.test(m || "");
+const src = it => "/media/" + encodeURIComponent(it.arquivo);
+const zap = it => { const n = (D.config.whats || "").replace(/\D/g, ""), num = n.length >= 10 && n.length <= 11 ? "55" + n : n; return "https://wa.me/" + num + "?text=" + encodeURIComponent(`Olá! Vi o catálogo e quero o convite "${it.titulo}"${it.categoria ? " (" + it.categoria + ")" : ""}.`); };
+const play = '<span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
+function desenha(){
+  const cats = [...new Set(D.itens.map(i => i.categoria).filter(Boolean))];
+  $("cats").hidden = cats.length < 2;
+  $("cats").innerHTML = ["", ...cats].map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="${c === cat}">${esc(c || "Todos")}</button>`).join("");
+  const l = D.itens.filter(i => !cat || i.categoria === cat);
+  $("grid").innerHTML = !l.length ? `<div class="vazio">Em breve, novos modelos.</div>` : l.map(it => `<article class="it">
+    <button type="button" class="th" data-v="${esc(it.id)}" aria-label="Ver ${esc(it.titulo)}">${isV(it.mime) ? `<video src="${src(it)}#t=0.8" muted playsinline loop preload="metadata"></video>${play}` : `<img src="${src(it)}" alt="" loading="lazy">`}</button>
+    <div class="bd">${it.categoria ? `<span class="cat">${esc(it.categoria)}</span>` : ""}<h2>${esc(it.titulo)}</h2>${it.preco ? `<span class="pr">${esc(it.preco)}</span>` : ""}${it.descricao ? `<span class="ds">${esc(it.descricao)}</span>` : ""}
+    ${D.config.whats ? `<a class="quero" href="${esc(zap(it))}" target="_blank" rel="noopener">Quero este</a>` : ""}</div></article>`).join("");
+  // vídeos tocam mudos quando aparecem na tela
+  try { const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) v.play().catch(()=>{}); else v.pause(); }), {threshold:.5}); $("grid").querySelectorAll("video").forEach(v => io.observe(v)); } catch {}
+}
+$("cats").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; cat = b.dataset.c; desenha(); });
+$("grid").addEventListener("click", e => {
+  const b = e.target.closest("[data-v]"); if (!b) return;
+  const it = D.itens.find(x => x.id === b.dataset.v); if (!it) return;
+  $("verM").innerHTML = isV(it.mime) ? `<video src="${src(it)}" playsinline controls autoplay loop></video>` : `<img src="${src(it)}" alt="">`;
+  $("verT").textContent = it.titulo + (it.preco ? " · " + it.preco : "");
+  $("verQ").hidden = !D.config.whats; $("verQ").href = zap(it);
+  $("ver").hidden = false; const v = $("verM").querySelector("video"); if (v) { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(()=>{}); }); }
+});
+const fecha = () => { $("ver").hidden = true; $("verM").innerHTML = ""; };
+$("verX").addEventListener("click", fecha);
+$("ver").addEventListener("click", e => { if (e.target === $("ver")) fecha(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("ver").hidden) fecha(); });
+fetch("/api/publico-catalogo").then(r => r.json()).then(d => {
+  D = d;
+  if (d.config.titulo) { $("tit").textContent = d.config.titulo; document.title = d.config.titulo; }
+  if (d.config.subtitulo) $("intro").textContent = d.config.subtitulo;
+  const ig = d.config.insta || "jessica.convitescinema";
+  $("rod").innerHTML = `Feito por <a href="https://www.instagram.com/${esc(ig)}/" target="_blank" rel="noopener">@${esc(ig)}</a>`;
+  desenha();
+}).catch(() => { $("grid").innerHTML = `<div class="vazio">Não foi possível carregar. Tente de novo.</div>`; });
+}
+</script>
+</body>
+</html>
