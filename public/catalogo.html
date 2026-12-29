@@ -365,6 +365,35 @@ body{background:#fbe6ec;background-image:radial-gradient(60% 40% at 0 0,rgba(255
 .pilula{font-size:clamp(13.5px,3.9vw,17px)!important;letter-spacing:.12em}
 .volta h2{font-size:23px!important}
 .fale b{font-size:21px!important}
+/* ===== padrão único: cores, letras e botões ===== */
+/* títulos: Marcellus vinho | textos: Jost | destaque: rosé | detalhes: dourado */
+.volta h2,.ver .vt{font-family:Marcellus,serif!important;font-weight:400!important;color:var(--vinho)!important}
+.ver .vt{color:#fff!important;font-size:18px}
+.volta small{color:#7a5a6c}
+.bd h2{font:600 15.5px/1.3 Jost!important;color:var(--vinho)!important}
+.pr{font:600 15px Jost!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#7a3a55!important;-webkit-text-fill-color:#7a3a55}
+/* botões: rosé cheio (principal) e branco com contorno dourado (secundário) — mesma letra */
+.exp,.fale a,.ver .va a,.quero{text-transform:none!important;letter-spacing:.01em!important;font-family:Jost,system-ui,sans-serif!important;font-weight:600!important}
+.fale a,.ver .va a{min-height:48px!important;padding:0 24px!important;font-size:15.5px!important;background:linear-gradient(180deg,#cf8496,#a6516c)!important;box-shadow:0 8px 18px rgba(110,31,64,.2),inset 0 1px 0 rgba(255,255,255,.3)!important}
+.fale a::before,.ver .va a::before{display:none}
+.quero{font-size:14px!important;min-height:44px!important;color:var(--vinho)!important}
+.ver .va button{min-height:48px!important;font:600 15px Jost!important;color:var(--vinho)!important}
+/* caixas: mesmo fundo e contorno dourado */
+.fale{background:rgba(255,248,250,.75)!important;border:0!important;position:relative;border-radius:22px!important}
+.fale::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,#d6a840,#ecd18a 50%,#c9952e);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.fale b{color:var(--vinho)!important}
+.fale span{color:#5a3346!important;font-size:15px!important}
+.como{background:rgba(255,248,250,.75)!important}
+.como li{color:var(--vinho)!important;font-size:15px!important}
+.como li b{background:radial-gradient(circle at 35% 30%,#e2a3ad,#c27585 70%)!important;width:28px!important;height:28px!important}
+.como em{color:#a6516c!important}
+.rod{color:#7a5a6c!important}
+.th .pl,.cel .pl{color:#a6516c!important}
+.clique{text-align:center;margin:2px 0 10px;font:500 clamp(14px,3.9vw,16px) Jost;color:#5a3346;letter-spacing:.02em}
+.cor+.clique{margin-top:-4px}
+.demoCel{width:min(92vw,380px);height:min(calc(100dvh - 170px),760px);border-radius:30px;padding:4px;background:linear-gradient(145deg,#f3dca0,#c9952e 50%,#e9cf86);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.demoCel iframe{display:block;width:100%;height:100%;border:6px solid #1d1418;border-radius:26px;background:#fff}
+.ver .vbox:has(iframe),.ver #verM:has(.demoCel){pointer-events:auto}
 </style>
 </head>
 <body>
@@ -397,6 +426,7 @@ body{background:#fbe6ec;background-image:radial-gradient(60% 40% at 0 0,rgba(255
   </section>
   <h2 class="tsec">Escolha o tema da sua festa</h2>
   <div class="cor" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg><i></i></div>
+  <p class="clique">Clique na categoria desejada</p>
   <div class="bolas" id="cats"><div class="vazio">Carregando…</div></div>
  </section>
  <section id="vCat" hidden>
@@ -413,6 +443,7 @@ body{background:#fbe6ec;background-image:radial-gradient(60% 40% at 0 0,rgba(255
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let D = {config:{}, itens:[]}, cat = "";
+const preco = p => { p = String(p || "").trim(); return !p ? "" : /^r\$/i.test(p) ? p.replace(/^r\$\s*/i, "R$ ") : /^\d/.test(p) ? "R$ " + p : p; };
 const isV = m => /^video\//.test(m || "");
 const src = it => "/media/" + encodeURIComponent(it.arquivo);
 const pos = it => "/media/" + encodeURIComponent(it.capa);
@@ -431,7 +462,7 @@ function abreCat(c){
   const l = D.itens.filter(i => (i.categoria || "Outros") === c); $("catQtd").textContent = l.length ? l.length + (l.length === 1 ? " tema" : " temas") : "";
   $("grid").innerHTML = !l.length ? `<div class="vazio">Em breve, novos temas.</div>` : l.map(it => `<article class="it">
     <button type="button" class="th" data-v="${esc(it.id)}" aria-label="Ver ${esc(it.titulo)}">${isV(it.mime) ? `<video data-src="${src(it)}" ${it.capa ? `data-poster="${pos(it)}"` : ""} muted playsinline loop preload="none" disablepictureinpicture controlslist="nodownload noplaybackrate"></video>${play}` : `<img src="${src(it)}" alt="" loading="lazy" draggable="false">`}</button>
-    <div class="bd"><h2>${esc(it.titulo)}</h2>${it.preco ? `<span class="pr">${esc(it.preco)}</span>` : ""}${it.descricao ? `<span class="ds">${esc(it.descricao)}</span>` : ""}
+    <div class="bd"><h2>${esc(it.titulo)}</h2>${it.preco ? `<span class="pr">${esc(preco(it.preco))}</span>` : ""}${it.descricao ? `<span class="ds">${esc(it.descricao)}</span>` : ""}
     ${D.config.whats ? `<a class="quero" href="${esc(zap(it))}" target="_blank" rel="noopener">Quero este tema</a>` : ""}</div></article>`).join("");
   try { const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { if (!v.src && v.dataset.src) { v.src = v.dataset.src + "#t=2"; v.preload = "auto"; } v.play().catch(()=>{}); } else v.pause(); }), {threshold:.6}); $("grid").querySelectorAll("video").forEach(v => io.observe(v)); const ip = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const v = e.target; if (v.dataset.poster) { v.poster = v.dataset.poster; delete v.dataset.poster; } ip.unobserve(v); } }), {rootMargin: "500px 0px"}); $("grid").querySelectorAll("video[data-poster]").forEach(v => ip.observe(v)); } catch { $("grid").querySelectorAll("video").forEach(v => { v.src = v.dataset.src; if (v.dataset.poster) v.poster = v.dataset.poster; }); }
   window.scrollTo(0, 0);
@@ -449,7 +480,7 @@ $("grid").addEventListener("click", e => {
 });
 function abreTema(it){
   $("verM").innerHTML = `<div class="vbox">${isV(it.mime) ? `<video src="${src(it)}" ${it.capa ? `poster="${pos(it)}"` : ""} playsinline autoplay loop disablepictureinpicture controlslist="nodownload noplaybackrate"></video>` : `<img src="${src(it)}" alt="" draggable="false">`}</div>`;
-  $("verT").textContent = it.titulo + (it.preco ? " · " + it.preco : "");
+  $("verT").textContent = it.titulo + (it.preco ? " · " + preco(it.preco) : "");
   $("verQ").hidden = !D.config.whats; $("verQ").href = zap(it);
   $("ver").hidden = false; document.documentElement.style.overflow = "hidden"; const v = $("verM").querySelector("video"); if (v) { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(()=>{}); }); }
 }
@@ -465,8 +496,8 @@ function demo(){
   };
 }
 $("cdCtrl").addEventListener("click", () => {
-  $("verM").innerHTML = `<div class="vbox"><img src="/static/demo-controle.jpg" alt="Controle de convidados" draggable="false"></div>`;
-  $("verT").textContent = "Controle de convidados: veja quem confirmou, adultos e crianças";
+  $("verM").innerHTML = `<div class="demoCel"><iframe src="/m/demo/exemplo" title="Demonstração do controle de convidados" loading="eager"></iframe></div>`;
+  $("verT").textContent = "Demonstração: toque, inclua e tire convidados à vontade";
   $("verQ").hidden = true; $("ver").hidden = false; document.documentElement.style.overflow = "hidden";
 });
 const fecha = () => { $("ver").hidden = true; document.documentElement.style.overflow = ""; $("verM").innerHTML = ""; };

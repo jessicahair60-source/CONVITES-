@@ -20,7 +20,7 @@ const save = (f, v) => { const t = f + ".tmp"; fs.writeFileSync(t, JSON.stringif
 let convites = load(DB, {});
 const RSVP = path.join(DATA, "presencas.json");
 let presencas = load(RSVP, {});
-const saveRsvp = () => save(RSVP, presencas);
+const saveRsvp = () => { const { demo, ...resto } = presencas; save(RSVP, resto); };
 const token = () => crypto.randomBytes(9).toString("base64url");
 let mud = false; for (const c of Object.values(convites)) if (!c.segredo) { c.segredo = token(); mud = true; } if (mud) save(DB, convites);
 setImmediate(() => { let m = false; for (const [id, c] of Object.entries(convites)) if (!c.endereco) { let s = slugify((c.titulo || "").replace(/^(aniversario|aniversário|batizado|casamento|festa)\s+(d[aeo]s?\s+)?/i, "")) || id; let n = 2, b = s; while (!slugLivre(s, id)) s = b + "-" + n++; c.endereco = s; m = true; } if (m) save(DB, convites); });
@@ -236,7 +236,14 @@ app.post("/api/publico/:id/presenca", (req, res) => {
 });
 
 // ---------- área da mamãe ----------
-const mae = (req, res, next) => { const c = convites[req.params.id]; if (!c || !c.segredo || req.params.seg !== c.segredo) return res.status(404).json({ erro: "Link inválido." }); req.conv = c; next(); };
+// demonstração do controle de convidados (dados de exemplo, só na memória, voltam ao normal sozinhos)
+const DEMO_CONV = { id: "demo", segredo: "exemplo", titulo: "Aniversário do Gael", tipo: "Aniversário", data: "", local: "" };
+function demoReset(){ const h = Date.now(), m = 60000; presencas.demo = [
+  ["Mariana Souza", ["Pedro Souza", "Lívia Souza"], "aac", 3], ["Carla Mendes", ["Rafael Mendes"], "aa", 18], ["Juliana Rocha", ["Theo Rocha", "Alice Rocha"], "acc", 42],
+  ["Fernanda Lima", [], "a", 95], ["Beatriz Alves", ["Lucas Alves", "Helena Alves"], "aac", 180], ["Patrícia Gomes", ["Bruno Gomes"], "aa", 1500], ["Renata Dias", ["Miguel Dias"], "ac", 2900]
+].map(([nome, acompanhantes, t, min]) => ({ nome, chave: "demo-" + nome, qtd: 1 + acompanhantes.length, acompanhantes, tipos: t.split(""), em: h - min * m })); }
+demoReset(); setInterval(demoReset, 30 * 60000);
+const mae = (req, res, next) => { if (req.params.id === "demo" && req.params.seg === "exemplo") { if ((presencas.demo || []).length > 60) demoReset(); req.conv = DEMO_CONV; return next(); } const c = convites[req.params.id]; if (!c || !c.segredo || req.params.seg !== c.segredo) return res.status(404).json({ erro: "Link inválido." }); req.conv = c; next(); };
 app.get("/api/mamae/:id/:seg", mae, (req, res) => {
   const c = req.conv, l = (presencas[req.params.id] || []).slice().sort((a, b) => b.em - a.em);
   res.json({ titulo: c.titulo || c.tipo, tituloConvite: tituloConvite(c), tipo: c.tipo, data: c.data, local: c.local, arquivo: c.arquivo, mime: c.mime, lista: l.map(({ chave, ...p }) => p), ...resumo(req.params.id) });
