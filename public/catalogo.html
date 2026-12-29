@@ -475,7 +475,7 @@ function abreCat(c){
   const l = D.itens.filter(i => (i.categoria || "Outros") === c); $("catQtd").textContent = l.length ? l.length + (l.length === 1 ? " tema" : " temas") : "";
   $("grid").innerHTML = !l.length ? `<div class="vazio">Em breve, novos temas.</div>` : l.map(it => `<article class="it">
     <button type="button" class="th" data-v="${esc(it.id)}" aria-label="Ver ${esc(it.titulo)}">${isV(it.mime) ? `<video data-src="${src(it)}" ${it.capa ? `data-poster="${pos(it)}"` : ""} muted playsinline loop preload="none" disablepictureinpicture controlslist="nodownload noplaybackrate"></video>${play}` : `<img src="${src(it)}" alt="" loading="lazy" draggable="false">`}</button>
-    <div class="bd"><h2>${esc(it.titulo)}</h2>${it.preco ? `<span class="pr">${esc(preco(it.preco))}</span>` : ""}${it.descricao ? `<span class="ds">${esc(it.descricao)}</span>` : ""}
+    <div class="bd"><h2>${esc(it.titulo)}</h2>${it.descricao ? `<span class="ds">${esc(it.descricao)}</span>` : ""}
     ${D.config.whats ? `<a class="quero" href="${esc(zap(it))}" target="_blank" rel="noopener">Quero este tema</a>` : ""}</div></article>`).join("");
   try { const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { if (!v.src && v.dataset.src) { v.src = v.dataset.src + "#t=2"; v.preload = "auto"; } v.play().catch(()=>{}); } else v.pause(); }), {threshold:.6}); $("grid").querySelectorAll("video").forEach(v => io.observe(v)); const ip = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const v = e.target; if (v.dataset.poster) { v.poster = v.dataset.poster; delete v.dataset.poster; } ip.unobserve(v); } }), {rootMargin: "500px 0px"}); $("grid").querySelectorAll("video[data-poster]").forEach(v => ip.observe(v)); } catch { $("grid").querySelectorAll("video").forEach(v => { v.src = v.dataset.src; if (v.dataset.poster) v.poster = v.dataset.poster; }); }
   window.scrollTo(0, 0);
@@ -493,7 +493,7 @@ $("grid").addEventListener("click", e => {
 });
 function abreTema(it){
   $("verM").innerHTML = `<div class="vbox">${isV(it.mime) ? `<video src="${src(it)}" ${it.capa ? `poster="${pos(it)}"` : ""} playsinline autoplay loop disablepictureinpicture controlslist="nodownload noplaybackrate"></video>` : `<img src="${src(it)}" alt="" draggable="false">`}</div>`;
-  $("verT").textContent = it.titulo + (it.preco ? " · " + preco(it.preco) : "");
+  $("verT").textContent = it.titulo;
   $("verQ").hidden = !D.config.whats; $("verQ").href = zap(it);
   $("ver").hidden = false; document.documentElement.style.overflow = "hidden"; const v = $("verM").querySelector("video"); if (v) { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(()=>{}); }); }
 }
