@@ -129,10 +129,20 @@ const CAT_CAMPOS = ["titulo", "categoria", "preco", "descricao"];
 const catLista = (todos) => Object.entries(catalogo.itens).map(([id, c]) => ({ id, ...c })).filter(c => todos || c.ativo !== false).sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0) || (b.criado || 0) - (a.criado || 0));
 app.get("/api/catalogo", need, (req, res) => res.json({ config: { ...catalogo.config, categorias: catalogo.config.categorias || CATS_PADRAO }, itens: catLista(true) }));
 app.put("/api/catalogo-config", need, (req, res) => {
-  const b = req.body || {}; catalogo.config = { capas: catalogo.config.capas || {}, categorias: catalogo.config.categorias, whats: String(b.whats || "").slice(0, 30), titulo: String(b.titulo || "").slice(0, 80), subtitulo: String(b.subtitulo || "").slice(0, 200), insta: String(b.insta || "").replace(/^@/, "").slice(0, 40) };
+  const b = req.body || {}; catalogo.config = { capas: catalogo.config.capas || {}, categorias: catalogo.config.categorias, sepMM: catalogo.config.sepMM, whats: String(b.whats || "").slice(0, 30), titulo: String(b.titulo || "").slice(0, 80), subtitulo: String(b.subtitulo || "").slice(0, 200), insta: String(b.insta || "").replace(/^@/, "").slice(0, 40) };
   saveCat(); res.json({ ...catalogo.config, categorias: catalogo.config.categorias || CATS_PADRAO });
 });
 const CATS_PADRAO = ["Infantil", "Chás", "15 anos", "Casamento", "Adulto"];
+// separação única dos temas infantis em Menina / Menino (pedido da Jéssica, 29/12/2026)
+(function separaMeninoMenina(){
+  if (catalogo.config.sepMM) return;
+  const MENINA = ["977c4c4cf8","fec30b2422","2ce8f71b99","3d43f2e6b1","caa94542bd","fa7034f3c0","5683ec2717"], MENINO = ["51351c5a6d","fd1869cca6","548f67db4e","cd905b619d"];
+  let mudou = 0;
+  for (const [ids, cat] of [[MENINA, "Menina"], [MENINO, "Menino"]]) for (const id of ids) { const it = catalogo.itens[id]; if (it && it.categoria === "Infantil") { it.categoria = cat; mudou++; } }
+  const l = [...(catalogo.config.categorias || CATS_PADRAO)];
+  for (const c of ["Menino", "Menina"]) if (!l.includes(c)) l.splice(Math.max(l.indexOf("Infantil"), 0), 0, c);
+  catalogo.config.categorias = l; catalogo.config.sepMM = mudou || 1; saveCat();
+})();
 app.put("/api/catalogo-categorias", need, (req, res) => {
   const l = Array.isArray(req.body?.categorias) ? req.body.categorias : null; if (!l) return res.status(400).json({ erro: "Lista inválida" });
   const vistos = new Set(), lista = [];
