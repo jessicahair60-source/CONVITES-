@@ -274,7 +274,7 @@ input,select,textarea{background:#fff7f9!important;border-color:#f3cfdb!importan
   <h3 class="sec"><b>2</b><span id="mTit">Novo modelo</span></h3>
   <form id="mF" autocomplete="off">
    <label for="mNome">Nome do modelo</label><input id="mNome" placeholder="Ex.: Fazendinha rosa" maxlength="80">
-   <div class="row"><div><label for="mCat">Categoria</label><select id="mCat"><option>Infantil</option><option>15 anos</option><option>Casamento</option><option>Adulto</option></select></div><div><label for="mPreco">Preço (opcional)</label><input id="mPreco" placeholder="Ex.: R$ 49,90" maxlength="30"></div></div>
+   <div class="row"><div><label for="mCat">Categoria</label><select id="mCat"><option>Infantil</option><option>Chás</option><option>15 anos</option><option>Casamento</option><option>Adulto</option></select></div><div><label for="mPreco">Preço (opcional)</label><input id="mPreco" placeholder="Ex.: R$ 49,90" maxlength="30"></div></div>
    <label for="mDesc">Descrição (opcional)</label><textarea id="mDesc" maxlength="300" placeholder="Ex.: Vídeo de 30 segundos com nome, idade, data e local."></textarea>
    <label>Vídeo ou imagem do modelo</label>
    <div class="drop" id="mDrop" tabindex="0" role="button"><b>Toque para escolher o arquivo</b><small>MP4, MOV, JPG ou PNG · até 300 MB</small><div id="mPrev"></div></div>
@@ -620,7 +620,7 @@ $("mLista").addEventListener("click", async e => {
   const card = b.closest(".c"), id = card.dataset.id, i = CAT.itens.findIndex(x => x.id === id), it = CAT.itens[i]; if (!it) return;
   const m = b.dataset.m;
   try {
-    if (m === "edit") { mEdit = id; mFile = null; $("mNome").value = it.titulo || ""; $("mCat").value = ["Infantil","15 anos","Casamento","Adulto"].includes(it.categoria) ? it.categoria : "Infantil"; $("mPreco").value = it.preco || ""; $("mDesc").value = it.descricao || ""; $("mPrev").innerHTML = thumb(it); $("mTit").textContent = "Editar modelo"; $("mB").textContent = "Salvar alterações"; $("mX").hidden = false; $("mMsg").textContent = "Escolha outro arquivo só se quiser trocar o vídeo."; $("mF").scrollIntoView({behavior:"smooth"}); }
+    if (m === "edit") { mEdit = id; mFile = null; $("mNome").value = it.titulo || ""; $("mCat").value = ["Infantil","Chás","15 anos","Casamento","Adulto"].includes(it.categoria) ? it.categoria : "Infantil"; $("mPreco").value = it.preco || ""; $("mDesc").value = it.descricao || ""; $("mPrev").innerHTML = thumb(it); $("mTit").textContent = "Editar modelo"; $("mB").textContent = "Salvar alterações"; $("mX").hidden = false; $("mMsg").textContent = "Escolha outro arquivo só se quiser trocar o vídeo."; $("mF").scrollIntoView({behavior:"smooth"}); }
     if (m === "tog") { const r = await api(`/api/catalogo/${id}`, {method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ativo: it.ativo === false})}); CAT.itens[i] = r; desenhaCat(); }
     if (m === "up" || m === "down") {
       const j = m === "up" ? i - 1 : i + 1; if (j < 0 || j >= CAT.itens.length) return;

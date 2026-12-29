@@ -74,7 +74,7 @@ const src = it => "/media/" + encodeURIComponent(it.arquivo);
 const zap = it => { const n = (D.config.whats || "").replace(/\D/g, ""), num = n.length >= 10 && n.length <= 11 ? "55" + n : n; return "https://wa.me/" + num + "?text=" + encodeURIComponent(`Olá! Vi o catálogo e quero o convite "${it.titulo}"${it.categoria ? " (" + it.categoria + ")" : ""}.`); };
 const play = '<span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
 function desenha(){
-  const ORDEM = ["Infantil", "15 anos", "Casamento", "Adulto"];
+  const ORDEM = ["Infantil", "Chás", "15 anos", "Casamento", "Adulto"];
   const tem = new Set(D.itens.map(i => i.categoria).filter(Boolean));
   const cats = [...ORDEM.filter(c => tem.has(c)), ...[...tem].filter(c => !ORDEM.includes(c))];
   $("cats").hidden = cats.length < 2;
