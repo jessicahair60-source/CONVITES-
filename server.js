@@ -203,7 +203,7 @@ app.post("/api/catalogo-categoria", need, (req, res, next) => ups(req, res, e =>
   if (arq && /^image\//.test(arq.mimetype)) capas[cat] = arq.filename; else { if (arq) fs.rm(arq.path, () => {}); delete capas[cat]; }
   saveCat(); res.json({ capas });
 }));
-app.get("/api/publico-catalogo", (req, res) => res.json({ config: { titulo: catalogo.config.titulo, subtitulo: catalogo.config.subtitulo, whats: catalogo.config.whats, insta: catalogo.config.insta, capas: catalogo.config.capas || {}, categorias: catalogo.config.categorias || CATS_PADRAO }, itens: catLista(false).map(({ criado, ...c }) => c) }));
+app.get("/api/publico-catalogo", (req, res) => res.json({ config: { titulo: catalogo.config.titulo, subtitulo: catalogo.config.subtitulo, whats: catalogo.config.whats, insta: catalogo.config.insta, capas: catalogo.config.capas || {}, categorias: catalogo.config.categorias || CATS_PADRAO }, itens: catLista(false).map(({ criado, ...c }) => c), demo: (() => { const g = Object.values(convites).find(c => c.endereco === "gael" && c.arquivo); return g ? { arquivo: g.arquivo, mime: g.mime, capa: g.capa } : null; })() }));
 app.get("/catalogo", (req, res) => res.sendFile(path.join(__dirname, "public", "catalogo.html")));
 
 const PAD = path.join(DATA, "padrao.json");
