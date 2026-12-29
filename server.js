@@ -1,6 +1,7 @@
 // Convites Jéssica Faria — servidor
 const express = require("express");
 const multer = require("multer");
+const compression = require("compression");
 const crypto = require("crypto");
 const fs = require("fs");
 const { execFile } = require("child_process");
@@ -41,8 +42,9 @@ const need = (req, res, next) => logged(req) ? next() : res.status(401).json({ e
 // ---------- app ----------
 const app = express();
 app.disable("x-powered-by");
+app.use(compression({ filter: (req, res) => !/^\/media\//.test(req.path) && compression.filter(req, res) }));
 app.use(express.json({ limit: "1mb" }));
-app.use("/media", express.static(UP, { maxAge: "30d", acceptRanges: true }));
+app.use("/media", express.static(UP, { maxAge: "365d", immutable: true, acceptRanges: true }));
 app.use("/static", express.static(path.join(__dirname, "public"), { maxAge: "1h" }));
 
 const tries = new Map();
@@ -103,7 +105,7 @@ function salvar(req, res) {
   c.endereco = sl || id;
   c.forcado = false;
   convites[id] = c; saveDb(); res.json({ id, ...c });
-  if (arq || c.capaV !== CAPA_V) gerarCapa(id);
+  if (arq && /^video\//.test(c.mime || "")) otimizar("conv", id); else if (arq || c.capaV !== CAPA_V) gerarCapa(id);
 }
 const ups = up.fields([{name:"arquivo", maxCount:1}, {name:"capa", maxCount:1}]);
 app.post("/api/convites", need, ups, salvar);
@@ -139,7 +141,7 @@ function salvaItem(req, res) {
   if (!it.arquivo) return res.status(400).json({ erro: "Escolha o vídeo ou a imagem do tema." });
   if (!it.titulo.trim()) return res.status(400).json({ erro: "Dê um nome para o tema." });
   catalogo.itens[id] = it; saveCat(); res.json({ id, ...it });
-  if (arq || !it.capa) capaCat(id);
+  if (arq && /^video\//.test(it.mime || "")) otimizar("cat", id); else if (arq || !it.capa) capaCat(id);
 }
 async function capaCat(id) {
   const it = catalogo.itens[id]; if (!it?.arquivo) return;
@@ -230,9 +232,28 @@ app.get("/m/:id/:seg", (req, res) => res.sendFile(path.join(__dirname, "public",
 
 // ---------- capa da prévia do WhatsApp (feita no servidor, no tamanho original) ----------
 const CAPA_V = 4;
-const run = (cmd, args) => new Promise(ok => execFile(cmd, args, { timeout: 60000 }, (e, out) => ok(e ? null : String(out))));
+const run = (cmd, args, ms = 60000) => new Promise(ok => execFile(cmd, args, { timeout: ms }, (e, out) => ok(e ? null : String(out))));
 const fila = []; let rodando = false;
 function gerarCapa(id) { fila.push(id); if (!rodando) proxima(); }
+// ---------- vídeo leve: converte para MP4 próprio para celular (abre muito mais rápido) ----------
+const filaV = []; let rodandoV = false;
+function otimizar(tipo, id) { if (!filaV.some(x => x[0] === tipo && x[1] === id)) filaV.push([tipo, id]); if (!rodandoV) proximaV(); }
+async function proximaV() {
+  rodandoV = true;
+  while (filaV.length) {
+    const [tipo, id] = filaV.shift(), obj = tipo === "conv" ? convites[id] : catalogo.itens[id];
+    if (!obj?.arquivo || !/^video\//.test(obj.mime || "")) continue;
+    const orig = obj.arquivo, src = path.join(UP, orig), nome = crypto.randomBytes(10).toString("hex") + ".mp4", out = path.join(UP, nome);
+    const ok = await run("ffmpeg", ["-y", "-v", "error", "-i", src, "-vf", "scale='min(720,iw)':-2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out], 900000);
+    const atual = tipo === "conv" ? convites[id] : catalogo.itens[id];
+    if (ok === null || !fs.existsSync(out) || atual !== obj || obj.arquivo !== orig) { fs.rm(out, () => {}); if (atual === obj) { obj.leve = true; tipo === "conv" ? saveDb() : saveCat(); } continue; }
+    const tamOut = fs.statSync(out).size, tamIn = fs.statSync(src).size;
+    if (tamOut < tamIn) { obj.arquivo = nome; obj.mime = "video/mp4"; fs.rm(src, () => {}); } else fs.rm(out, () => {});
+    obj.leve = true; tipo === "conv" ? saveDb() : saveCat();
+    if (tipo === "conv") gerarCapa(id); else capaCat(id);
+  }
+  rodandoV = false;
+}
 async function proxima() {
   rodando = true;
   while (fila.length) {
@@ -250,7 +271,7 @@ async function proxima() {
   }
   rodando = false;
 }
-setTimeout(() => { Object.entries(convites).forEach(([id, c]) => { if (c.arquivo && c.capaV !== CAPA_V) gerarCapa(id); }); Object.entries(catalogo.itens).forEach(([id, it]) => { if (it.arquivo && !it.capa) capaCat(id); }); }, 2000);
+setTimeout(() => { Object.entries(convites).forEach(([id, c]) => { if (c.arquivo && /^video\//.test(c.mime || "") && !c.leve) otimizar("conv", id); else if (c.arquivo && c.capaV !== CAPA_V) gerarCapa(id); }); Object.entries(catalogo.itens).forEach(([id, it]) => { if (it.arquivo && /^video\//.test(it.mime || "") && !it.leve) otimizar("cat", id); else if (it.arquivo && !it.capa) capaCat(id); }); }, 2000);
 
 // ---------- convidado ----------
 const parseD = s => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s || ""); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4] + 3, +m[5]) : null; }; // horário de Brasília (UTC-3)

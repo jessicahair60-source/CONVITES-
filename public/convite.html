@@ -176,7 +176,7 @@ function render(c){
   const map = okUrl(c.mapa) || (c.local ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.local) : "");
   const SP = separaPresentes(c); const T = limpaTema(c.tema); aplicaTema(document.body, T, c.corConfirmar, c.corLocal);
   $("inv").innerHTML = `<div class="frame">
-    <div class="media">${vid ? `<video src="${src}" playsinline autoplay muted preload="auto"></video><button class="som" id="som" type="button" aria-label="Ativar o som" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></svg>Ativar som</button>` : `<img src="${src}" alt="Convite">`}</div>
+    <div class="media">${vid ? `<video src="${src}" ${c.capa ? `poster="/media/${encodeURIComponent(c.capa)}"` : ""} playsinline autoplay muted preload="auto"></video><button class="som" id="som" type="button" aria-label="Ativar o som" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></svg>Ativar som</button>` : `<img src="${src}" alt="Convite">`}</div>
     <section class="info" id="info">
       ${c.titulo ? `<h1 class="ttl">${esc(c.titulo.trim().replace(/\s+/g, " ").replace(/(\d+) (\S+)/g, "$1\u00a0$2"))}</h1>` : ""}
       <h2 class="det" id="det">${esc(T.tTitulo)}</h2>
