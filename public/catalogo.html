@@ -127,9 +127,9 @@ const src = it => "/media/" + encodeURIComponent(it.arquivo);
 const pos = it => "/media/" + encodeURIComponent(it.capa);
 const zap = it => { const n = (D.config.whats || "").replace(/\D/g, ""), num = n.length >= 10 && n.length <= 11 ? "55" + n : n; return "https://wa.me/" + num + "?text=" + encodeURIComponent(`Olá! Vi o catálogo e quero o tema "${it.titulo}"${it.categoria ? " (" + it.categoria + ")" : ""}. Pode me passar como funciona?`); };
 const play = '<span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
-const ORDEM = ["Infantil", "Chás", "15 anos", "Casamento", "Adulto"];
+let ORDEM = [];
 const slug = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-function categorias(){ const tem = new Set(D.itens.map(i => i.categoria || "Outros")); return [...ORDEM.filter(c => tem.has(c)), ...[...tem].filter(c => !ORDEM.includes(c))]; }
+function categorias(){ ORDEM = D.config.categorias || []; const tem = new Set(D.itens.map(i => i.categoria || "Outros")); return [...ORDEM.filter(c => tem.has(c)), ...[...tem].filter(c => !ORDEM.includes(c))]; }
 function home(){
   const cats = categorias();
   const capa = c => { const f = (D.config.capas || {})[c]; if (f) return `<img src="/media/${encodeURIComponent(f)}" alt="">`; const it = D.itens.find(i => (i.categoria || "Outros") === c); return !it ? "" : it.capa ? `<img src="${pos(it)}" alt="" loading="lazy">` : isV(it.mime) ? `<video src="${src(it)}#t=2" muted playsinline preload="metadata"></video>` : `<img src="${src(it)}" alt="" >`; };

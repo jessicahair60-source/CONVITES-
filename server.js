@@ -127,10 +127,18 @@ let catalogo = load(CAT, { config: {}, itens: {} });
 const saveCat = () => save(CAT, catalogo);
 const CAT_CAMPOS = ["titulo", "categoria", "preco", "descricao"];
 const catLista = (todos) => Object.entries(catalogo.itens).map(([id, c]) => ({ id, ...c })).filter(c => todos || c.ativo !== false).sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0) || (b.criado || 0) - (a.criado || 0));
-app.get("/api/catalogo", need, (req, res) => res.json({ config: catalogo.config, itens: catLista(true) }));
+app.get("/api/catalogo", need, (req, res) => res.json({ config: { ...catalogo.config, categorias: catalogo.config.categorias || CATS_PADRAO }, itens: catLista(true) }));
 app.put("/api/catalogo-config", need, (req, res) => {
-  const b = req.body || {}; catalogo.config = { capas: catalogo.config.capas || {}, whats: String(b.whats || "").slice(0, 30), titulo: String(b.titulo || "").slice(0, 80), subtitulo: String(b.subtitulo || "").slice(0, 200), insta: String(b.insta || "").replace(/^@/, "").slice(0, 40) };
-  saveCat(); res.json(catalogo.config);
+  const b = req.body || {}; catalogo.config = { capas: catalogo.config.capas || {}, categorias: catalogo.config.categorias, whats: String(b.whats || "").slice(0, 30), titulo: String(b.titulo || "").slice(0, 80), subtitulo: String(b.subtitulo || "").slice(0, 200), insta: String(b.insta || "").replace(/^@/, "").slice(0, 40) };
+  saveCat(); res.json({ ...catalogo.config, categorias: catalogo.config.categorias || CATS_PADRAO });
+});
+const CATS_PADRAO = ["Infantil", "Chás", "15 anos", "Casamento", "Adulto"];
+app.put("/api/catalogo-categorias", need, (req, res) => {
+  const l = Array.isArray(req.body?.categorias) ? req.body.categorias : null; if (!l) return res.status(400).json({ erro: "Lista inválida" });
+  const vistos = new Set(), lista = [];
+  for (const x of l) { const n = String(x || "").replace(/\s+/g, " ").trim().slice(0, 40); const k = n.toLowerCase(); if (n && !vistos.has(k)) { vistos.add(k); lista.push(n); } }
+  if (lista.length > 30) return res.status(400).json({ erro: "Máximo de 30 categorias" });
+  catalogo.config.categorias = lista; saveCat(); res.json({ categorias: lista });
 });
 function salvaItem(req, res) {
   const id = req.params.id || crypto.randomBytes(5).toString("hex"), old = catalogo.itens[id];
@@ -173,7 +181,7 @@ app.post("/api/catalogo-categoria", need, (req, res, next) => ups(req, res, e =>
   if (arq && /^image\//.test(arq.mimetype)) capas[cat] = arq.filename; else { if (arq) fs.rm(arq.path, () => {}); delete capas[cat]; }
   saveCat(); res.json({ capas });
 }));
-app.get("/api/publico-catalogo", (req, res) => res.json({ config: { titulo: catalogo.config.titulo, subtitulo: catalogo.config.subtitulo, whats: catalogo.config.whats, insta: catalogo.config.insta, capas: catalogo.config.capas || {} }, itens: catLista(false).map(({ criado, ...c }) => c) }));
+app.get("/api/publico-catalogo", (req, res) => res.json({ config: { titulo: catalogo.config.titulo, subtitulo: catalogo.config.subtitulo, whats: catalogo.config.whats, insta: catalogo.config.insta, capas: catalogo.config.capas || {}, categorias: catalogo.config.categorias || CATS_PADRAO }, itens: catLista(false).map(({ criado, ...c }) => c) }));
 app.get("/catalogo", (req, res) => res.sendFile(path.join(__dirname, "public", "catalogo.html")));
 
 const PAD = path.join(DATA, "padrao.json");
