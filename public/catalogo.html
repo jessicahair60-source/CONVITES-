@@ -93,6 +93,40 @@ img,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-
 .fale b{font:600 20px "Cormorant Garamond",serif}
 .fale span{font-size:14px;color:var(--soft)}
 .fale a{margin-top:8px;min-height:40px;padding:0 20px;border-radius:999px;background:var(--rosa);color:#fff;text-decoration:none;font:500 14px Jost;display:flex;align-items:center}
+
+/* ---- design novo ---- */
+body{background:linear-gradient(180deg,#fdeef3 0,#fff 360px) fixed}
+.w{padding-top:34px}
+.hero{margin-bottom:26px}
+.hero .sub{font:500 11px Jost;letter-spacing:.18em;text-transform:uppercase;color:var(--rosa)}
+.hero h1{font-size:36px;margin:8px 0 10px;font-weight:600}
+.orn{margin-bottom:12px}
+.intro{font-size:14px!important;margin:0 auto!important;max-width:34ch}
+.esc{font:500 11px Jost!important;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)!important;margin:0 0 20px!important}
+.bolas{gap:22px 10px}
+.bolas small{margin-top:-5px}
+body.emcat .hero{display:none}
+body.emcat .w{padding-top:0}
+.volta{position:sticky;top:0;z-index:3;margin:0 -14px 16px;padding:12px 14px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);grid-template-columns:40px 1fr 40px}
+.volta button{width:40px;height:40px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%}
+.volta button svg{width:18px;height:18px}
+.volta div{text-align:center;line-height:1.1}
+.volta h2{font-size:24px}
+.volta small{font-size:11px;color:var(--soft);letter-spacing:.04em}
+.volta span{width:40px}
+.it{border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+.th{border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(61,31,51,.12)}
+.th .pl{width:42px;height:42px;background:rgba(255,255,255,.85)}
+.bd{padding:10px 2px 4px;gap:2px}
+.bd h2{font:500 14.5px/1.3 Jost!important}
+.pr{font:500 13px Jost!important}
+.ds{font-size:12.5px}
+.quero{margin-top:8px!important;top:0!important;min-height:34px!important;background:#fff;color:var(--rosa);border:1px solid #efc3d2;font:500 12.5px Jost!important}
+.quero:active{background:var(--rosa);color:#fff}
+.fale{border:0;background:#fff7f9;padding:22px 16px}
+.fale b{font-size:21px}
+.fale span{font-size:13.5px}
+.rod{font-size:12px}
 </style>
 </head>
 <body>
@@ -101,16 +135,14 @@ img,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-
   <div class="sub">Convites da Jéssica</div>
   <h1 id="tit">Convites em vídeo</h1>
   <div class="orn" aria-hidden="true"><i></i><span>✦</span><i></i></div>
-  <p class="intro" id="intro">Escolha o seu tema. Cada convite é feito com o nome, a data e os detalhes da sua festa.</p>
-  <ul class="passos"><li><b>1</b>Escolha o tema</li><li><b>2</b>Envie os dados da festa</li><li><b>3</b>Receba o convite pronto</li></ul>
+  <p class="intro" id="intro">Feitos com o nome, a data e os detalhes da sua festa.</p>
  </header>
  <section id="vHome">
   <p class="esc">Clique na categoria desejada</p>
   <div class="bolas" id="cats"><div class="vazio">Carregando…</div></div>
  </section>
  <section id="vCat" hidden>
-  <div class="volta"><button type="button" id="voltar">← Categorias</button><h2 id="catNome"></h2><span></span></div>
-  <p class="dica">Toque no vídeo para assistir com som</p>
+  <div class="volta"><button type="button" id="voltar" aria-label="Voltar para as categorias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><h2 id="catNome"></h2><small id="catQtd"></small></div><span></span></div>
   <div class="grid" id="grid"></div>
  </section>
  <section class="fale" id="fale" hidden><b>Não achou o tema que queria?</b><span>Eu crio um convite do jeitinho que você imaginou.</span><a id="faleZap" target="_blank" rel="noopener">Falar no WhatsApp</a></section>
@@ -136,8 +168,8 @@ function home(){
   $("cats").innerHTML = !cats.length ? `<div class="vazio">Em breve, novos temas.</div>` : cats.map(c => { const n = D.itens.filter(i => (i.categoria || "Outros") === c).length; return `<button type="button" data-c="${esc(c)}"><span class="bo"><i>${capa(c)}</i></span>${esc(c)}<small>${n} ${n === 1 ? "tema" : "temas"}</small></button>`; }).join("");
 }
 function abreCat(c){
-  cat = c; $("vHome").hidden = true; $("vCat").hidden = false; $("catNome").textContent = c;
-  const l = D.itens.filter(i => (i.categoria || "Outros") === c);
+  cat = c; $("vHome").hidden = true; $("vCat").hidden = false; $("catNome").textContent = c; document.body.classList.add("emcat");
+  const l = D.itens.filter(i => (i.categoria || "Outros") === c); $("catQtd").textContent = l.length ? l.length + (l.length === 1 ? " tema" : " temas") : "";
   $("grid").innerHTML = !l.length ? `<div class="vazio">Em breve, novos temas.</div>` : l.map(it => `<article class="it">
     <button type="button" class="th" data-v="${esc(it.id)}" aria-label="Ver ${esc(it.titulo)}">${isV(it.mime) ? `<video data-src="${src(it)}" ${it.capa ? `poster="${pos(it)}"` : ""} muted playsinline loop preload="none" disablepictureinpicture controlslist="nodownload noplaybackrate"></video>${play}` : `<img src="${src(it)}" alt="" loading="lazy" draggable="false">`}</button>
     <div class="bd"><h2>${esc(it.titulo)}</h2>${it.preco ? `<span class="pr">${esc(it.preco)}</span>` : ""}${it.descricao ? `<span class="ds">${esc(it.descricao)}</span>` : ""}
@@ -147,7 +179,7 @@ function abreCat(c){
 }
 function rota(){
   const h = location.hash.slice(1), c = categorias().find(x => "c-" + slug(x) === h);
-  if (c) abreCat(c); else { cat = ""; $("vCat").hidden = true; $("vHome").hidden = false; $("grid").innerHTML = ""; home(); }
+  if (c) abreCat(c); else { cat = ""; document.body.classList.remove("emcat"); $("vCat").hidden = true; $("vHome").hidden = false; $("grid").innerHTML = ""; home(); }
 }
 addEventListener("hashchange", rota);
 $("voltar").addEventListener("click", () => { if (location.hash) history.back(); else rota(); });
