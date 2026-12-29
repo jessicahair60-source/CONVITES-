@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fdeef3">
 <title>Catálogo · Convites da Jéssica</title>
-<meta name="description" content="Convites em vídeo, site interativo e app de confirmação de presença. A partir de R$ 49,90.">
+<meta name="description" content="Convites em vídeo, site interativo e app de confirmação de presença.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Convites da Jéssica">
 <meta property="og:title" content="CATÁLOGO · Convites da Jéssica">
@@ -427,6 +427,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;op
 .fita{box-shadow:0 4px 10px rgba(110,31,64,.12),inset 0 -1px 0 rgba(214,168,64,.35)}
 .volta{background:rgba(255,246,249,.9)!important}
 .volta h2{font-size:24px!important}
+.aviso2{text-align:center;margin:0 auto 6px;max-width:44ch;font:500 14.5px/1.45 Jost;color:var(--vinho)}
+.aviso2 b{font-weight:600;color:#a6516c}
+.nota{text-align:center;margin:0 auto 16px;max-width:46ch;font:400 12.5px/1.5 Jost;font-style:italic;color:#8a6a7c}
 </style>
 </head>
 <body>
@@ -451,7 +454,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;op
       <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M9 14.5l2.2 2.2L15.5 12"/></svg></i>Aplicativo de confirmação de presença</li>
      </ul>
      <p class="incl">Tudo isso incluso no seu convite!</p>
-     <p class="preco">A partir de <b>R$ 49,90</b></p>
     </div>
    </div>
    <a class="exp" href="https://gael.convitedafesta.com.br" target="_blank" rel="noopener"><span class="epl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>Veja como seu convidado recebe</a>
@@ -465,14 +467,16 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;op
  <section id="vCat" hidden>
   <div class="volta"><button type="button" id="voltar" aria-label="Voltar para as categorias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><h2 id="catNome"></h2><small id="catQtd"></small></div><span></span></div>
   <p class="comoT">Como funciona</p>
-  <ol class="como"><li><b>1</b><span>Escolha o tema</span></li><li><b>2</b><span>Toque em <em>Quero este tema</em> e envie os dados da festa</span></li><li><b>3</b><span>Finalize o pagamento</span></li><li><b>4</b><span>Receba seu convite pronto</span></li></ol>
+  <ol class="como"><li><b>1</b><span>Escolha o tema</span></li><li><b>2</b><span>Toque em <em>Quero este modelo</em> e envie os dados da festa</span></li><li><b>3</b><span>Finalize o pagamento</span></li><li><b>4</b><span>Receba seu convite pronto</span></li></ol>
+  <p class="aviso2">Gostou de algum tema? Clique no botão <b>Quero este modelo</b> para continuar seu atendimento pelo WhatsApp.</p>
+  <p class="nota">As capas apresentadas são as aberturas dos nossos convites. As cenas internas seguem a proposta do modelo escolhido, com a personalização dos dados da sua festa.</p>
   <div class="grid" id="grid"></div>
  </section>
- <section class="fale" id="fale" hidden><span class="fenv" aria-hidden="true"><svg viewBox="0 0 64 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="3" y="3" width="58" height="38" rx="5"/><path d="M4 6l28 21L60 6"/><path d="M32 24.5s-6-3.6-6-7.6a3.4 3.4 0 0 1 6-2.2 3.4 3.4 0 0 1 6 2.2c0 4-6 7.6-6 7.6z" fill="currentColor" stroke="none"/></svg></span><b>Não achou o tema que queria?</b><span>Eu crio um convite exclusivo, do jeitinho que você sonhou.</span><a id="faleZap" target="_blank" rel="noopener">Me chama no WhatsApp</a><small class="obs">*Convites personalizados podem ter valor diferente.</small></section>
+ <section class="fale" id="fale" hidden><span class="fenv" aria-hidden="true"><svg viewBox="0 0 64 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="3" y="3" width="58" height="38" rx="5"/><path d="M4 6l28 21L60 6"/><path d="M32 24.5s-6-3.6-6-7.6a3.4 3.4 0 0 1 6-2.2 3.4 3.4 0 0 1 6 2.2c0 4-6 7.6-6 7.6z" fill="currentColor" stroke="none"/></svg></span><b>Não encontrou seu tema?</b><span>Criamos modelos exclusivos, do jeitinho que você sonhou, mediante orçamento.</span><a id="faleZap" target="_blank" rel="noopener">Me chama no WhatsApp</a></section>
  <div class="cor rodcor" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg><i></i></div>
  <p class="rod" id="rod"></p>
 </div>
-<div class="ver" id="ver" hidden role="dialog" aria-modal="true" aria-label="Modelo"><div id="verM"></div><div class="vt" id="verT"></div><div class="va"><a id="verQ" target="_blank" rel="noopener">Quero este tema</a><button type="button" id="verX">Fechar</button></div></div>
+<div class="ver" id="ver" hidden role="dialog" aria-modal="true" aria-label="Modelo"><div id="verM"></div><div class="vt" id="verT"></div><div class="va"><a id="verQ" target="_blank" rel="noopener">Quero este modelo</a><button type="button" id="verX">Fechar</button></div></div>
 <script>
 {
 const $ = i => document.getElementById(i);
@@ -482,7 +486,7 @@ const preco = p => { p = String(p || "").trim(); return !p ? "" : /^r\$/i.test(p
 const isV = m => /^video\//.test(m || "");
 const src = it => "/media/" + encodeURIComponent(it.arquivo);
 const pos = it => "/media/" + encodeURIComponent(it.capa);
-const zap = it => { const n = (D.config.whats || "").replace(/\D/g, ""), num = n.length >= 10 && n.length <= 11 ? "55" + n : n; return "https://wa.me/" + num + "?text=" + encodeURIComponent(`Olá! Vi o catálogo e quero o tema "${it.titulo}"${it.categoria ? " (" + it.categoria + ")" : ""}. Pode me passar como funciona?`); };
+const zap = it => { const n = (D.config.whats || "").replace(/\D/g, ""), num = n.length >= 10 && n.length <= 11 ? "55" + n : n; return "https://wa.me/" + num + "?text=" + encodeURIComponent(`Olá! Vi o catálogo e quero este modelo: "${it.titulo}"${it.categoria ? " (" + it.categoria + ")" : ""}. Pode me passar como funciona?`); };
 const play = '<span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
 let ORDEM = [];
 const slug = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -498,7 +502,7 @@ function abreCat(c){
   $("grid").innerHTML = !l.length ? `<div class="vazio">Em breve, novos temas.</div>` : l.map(it => `<article class="it">
     <button type="button" class="th" data-v="${esc(it.id)}" aria-label="Ver ${esc(it.titulo)}">${isV(it.mime) ? `<video data-src="${src(it)}" ${it.capa ? `data-poster="${pos(it)}"` : ""} muted playsinline loop preload="none" disablepictureinpicture controlslist="nodownload noplaybackrate"></video>${play}` : `<img src="${src(it)}" alt="" loading="lazy" draggable="false">`}</button>
     <div class="bd"><h2>${esc(it.titulo)}</h2>${it.descricao ? `<span class="ds">${esc(it.descricao)}</span>` : ""}
-    ${D.config.whats ? `<a class="quero" href="${esc(zap(it))}" target="_blank" rel="noopener">Quero este tema</a>` : ""}</div></article>`).join("");
+    ${D.config.whats ? `<a class="quero" href="${esc(zap(it))}" target="_blank" rel="noopener">Quero este modelo</a>` : ""}</div></article>`).join("");
   try { const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { if (!v.src && v.dataset.src) { v.src = v.dataset.src + "#t=2"; v.preload = "auto"; } v.play().catch(()=>{}); } else v.pause(); }), {threshold:.6}); $("grid").querySelectorAll("video").forEach(v => io.observe(v)); const ip = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const v = e.target; if (v.dataset.poster) { v.poster = v.dataset.poster; delete v.dataset.poster; } ip.unobserve(v); } }), {rootMargin: "500px 0px"}); $("grid").querySelectorAll("video[data-poster]").forEach(v => ip.observe(v)); } catch { $("grid").querySelectorAll("video").forEach(v => { v.src = v.dataset.src; if (v.dataset.poster) v.poster = v.dataset.poster; }); }
   window.scrollTo(0, 0);
 }
