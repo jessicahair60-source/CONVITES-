@@ -76,7 +76,7 @@ img,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-
 <div class="w">
  <div class="sub">Catálogo</div>
  <h1 id="tit">Convites em vídeo</h1>
- <p class="intro" id="intro">Escolha o seu modelo. Cada convite é feito com o nome, a data e os detalhes da sua festa.</p>
+ <p class="intro" id="intro">Escolha o seu tema. Cada convite é feito com o nome, a data e os detalhes da sua festa.</p>
  <section id="vHome">
   <p class="esc">Clique na categoria desejada</p>
   <div class="bolas" id="cats"><div class="vazio">Carregando…</div></div>
@@ -104,12 +104,12 @@ function categorias(){ const tem = new Set(D.itens.map(i => i.categoria || "Outr
 function home(){
   const cats = categorias();
   const capa = c => { const it = D.itens.find(i => (i.categoria || "Outros") === c); return !it ? "" : it.capa ? `<img src="${pos(it)}" alt="" loading="lazy">` : isV(it.mime) ? `<video src="${src(it)}#t=2" muted playsinline preload="metadata"></video>` : `<img src="${src(it)}" alt="" loading="lazy">`; };
-  $("cats").innerHTML = !cats.length ? `<div class="vazio">Em breve, novos modelos.</div>` : cats.map(c => { const n = D.itens.filter(i => (i.categoria || "Outros") === c).length; return `<button type="button" data-c="${esc(c)}"><span class="bo"><i>${capa(c)}</i></span>${esc(c)}<small>${n} ${n === 1 ? "modelo" : "modelos"}</small></button>`; }).join("");
+  $("cats").innerHTML = !cats.length ? `<div class="vazio">Em breve, novos temas.</div>` : cats.map(c => { const n = D.itens.filter(i => (i.categoria || "Outros") === c).length; return `<button type="button" data-c="${esc(c)}"><span class="bo"><i>${capa(c)}</i></span>${esc(c)}<small>${n} ${n === 1 ? "tema" : "temas"}</small></button>`; }).join("");
 }
 function abreCat(c){
   cat = c; $("vHome").hidden = true; $("vCat").hidden = false; $("catNome").textContent = c;
   const l = D.itens.filter(i => (i.categoria || "Outros") === c);
-  $("grid").innerHTML = !l.length ? `<div class="vazio">Em breve, novos modelos.</div>` : l.map(it => `<article class="it">
+  $("grid").innerHTML = !l.length ? `<div class="vazio">Em breve, novos temas.</div>` : l.map(it => `<article class="it">
     <button type="button" class="th" data-v="${esc(it.id)}" aria-label="Ver ${esc(it.titulo)}">${isV(it.mime) ? `<video src="${src(it)}#t=0.8" ${it.capa ? `poster="${pos(it)}"` : ""} muted playsinline loop preload="metadata" disablepictureinpicture controlslist="nodownload noplaybackrate"></video>${play}` : `<img src="${src(it)}" alt="" loading="lazy" draggable="false">`}</button>
     <div class="bd"><h2>${esc(it.titulo)}</h2>${it.preco ? `<span class="pr">${esc(it.preco)}</span>` : ""}${it.descricao ? `<span class="ds">${esc(it.descricao)}</span>` : ""}
     ${D.config.whats ? `<a class="quero" href="${esc(zap(it))}" target="_blank" rel="noopener">Quero este</a>` : ""}</div></article>`).join("");

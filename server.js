@@ -136,8 +136,8 @@ function salvaItem(req, res) {
   const it = { ...(old || { criado: Date.now(), ativo: true, ordem: -Date.now() }), ...Object.fromEntries(CAT_CAMPOS.map(k => [k, String(req.body?.[k] ?? "").slice(0, 1000)])) };
   const arq = req.files?.arquivo?.[0];
   if (arq) { if (old?.arquivo) fs.rm(path.join(UP, old.arquivo), () => {}); it.arquivo = arq.filename; it.mime = arq.mimetype; }
-  if (!it.arquivo) return res.status(400).json({ erro: "Escolha o vídeo ou a imagem do modelo." });
-  if (!it.titulo.trim()) return res.status(400).json({ erro: "Dê um nome para o modelo." });
+  if (!it.arquivo) return res.status(400).json({ erro: "Escolha o vídeo ou a imagem do tema." });
+  if (!it.titulo.trim()) return res.status(400).json({ erro: "Dê um nome para o tema." });
   catalogo.itens[id] = it; saveCat(); res.json({ id, ...it });
   if (arq || !it.capa) capaCat(id);
 }

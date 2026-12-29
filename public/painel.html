@@ -263,7 +263,7 @@ input,select,textarea{background:#fff7f9!important;border-color:#f3cfdb!importan
 <main id="abaCatalogo" hidden>
  <section class="box">
   <h2>Seu catálogo</h2>
-  <p class="hint">Página com os seus modelos de convite para mostrar às clientes. Cada modelo tem um botão para pedir pelo WhatsApp.</p>
+  <p class="hint">Página com os seus temas de convite para mostrar às clientes. Cada tema tem um botão para pedir pelo WhatsApp. Use o link abaixo sempre que quiser divulgar.</p>
   <div class="catLink" id="catLink"></div>
   <div class="ac" style="padding:0;margin-top:10px"><button type="button" class="copy" id="catCopia">Copiar link</button><a class="ghost lk" id="catVer" target="_blank" rel="noopener" style="flex:1 1 auto">Ver catálogo</a><a class="zap" id="catZap" target="_blank" rel="noopener">Enviar no WhatsApp</a></div>
   <h3 class="sec"><b>1</b>Apresentação</h3>
@@ -273,22 +273,22 @@ input,select,textarea{background:#fff7f9!important;border-color:#f3cfdb!importan
    <div class="row"><div><label for="cfgWa">Seu WhatsApp para pedidos</label><input id="cfgWa" inputmode="tel" placeholder="(00) 00000-0000"></div><div><label for="cfgIg">Instagram</label><input id="cfgIg" placeholder="jessica.convitescinema"></div></div>
    <button class="main-btn" type="submit" id="cfgB">Salvar apresentação</button><p class="msg" id="cfgMsg"></p>
   </form>
-  <h3 class="sec"><b>2</b><span id="mTit">Novo modelo</span></h3>
+  <h3 class="sec"><b>2</b><span id="mTit">Novo tema</span></h3>
   <form id="mF" autocomplete="off">
-   <label for="mNome">Nome do modelo</label><input id="mNome" placeholder="Ex.: Fazendinha rosa" maxlength="80">
+   <label for="mNome">Nome do tema</label><input id="mNome" placeholder="Ex.: Fazendinha rosa" maxlength="80">
    <div class="row"><div><label for="mCat">Categoria</label><select id="mCat"><option>Infantil</option><option>Chás</option><option>15 anos</option><option>Casamento</option><option>Adulto</option></select></div><div><label for="mPreco">Preço (opcional)</label><input id="mPreco" placeholder="Ex.: R$ 49,90" maxlength="30"></div></div>
    <label for="mDesc">Descrição (opcional)</label><textarea id="mDesc" maxlength="300" placeholder="Ex.: Vídeo de 30 segundos com nome, idade, data e local."></textarea>
-   <label>Vídeo ou imagem do modelo</label>
+   <label>Vídeo ou imagem do tema</label>
    <div class="drop" id="mDrop" tabindex="0" role="button"><b>Toque para escolher o arquivo</b><small>MP4, MOV, JPG ou PNG · até 300 MB</small><div id="mPrev"></div></div>
    <input id="mArq" type="file" accept="video/*,image/*" hidden>
    <div class="bar" id="mBar" hidden><i id="mBarI"></i></div>
-   <button class="main-btn" type="submit" id="mB">Adicionar ao catálogo</button>
+   <button class="main-btn" type="submit" id="mB">Adicionar tema ao catálogo</button>
    <button class="ghost" type="button" id="mX" style="width:100%;margin-top:8px" hidden>Cancelar edição</button>
    <p class="msg" id="mMsg"></p>
   </form>
  </section>
  <section>
-  <h2 class="catH">Modelos no catálogo <span id="mQtd"></span></h2>
+  <h2 class="catH">Temas no catálogo <span id="mQtd"></span></h2>
   <div class="list" id="mLista"><div class="empty">Carregando…</div></div>
  </section>
 </main>
@@ -594,12 +594,12 @@ async function carregaCat(){
   const c = CAT.config || {};
   $("cfgTit").value = c.titulo || ""; $("cfgSub").value = c.subtitulo || ""; $("cfgWa").value = c.whats || ""; $("cfgIg").value = c.insta || "";
   $("catLink").textContent = catUrl().replace(/^https?:\/\//, ""); $("catVer").href = catUrl();
-  $("catZap").href = "https://wa.me/?text=" + encodeURIComponent(`Veja os modelos de convite em vídeo:\n${catUrl()}`);
+  $("catZap").href = "https://wa.me/?text=" + encodeURIComponent(`Veja os temas de convite em vídeo e escolha o seu:\n${catUrl()}`);
   desenhaCat();
 }
 function desenhaCat(){
   $("mQtd").textContent = CAT.itens.length ? `(${CAT.itens.length})` : "";
-  $("mLista").innerHTML = !CAT.itens.length ? `<div class="empty">Nenhum modelo ainda. Adicione o primeiro no formulário.</div>` : CAT.itens.map((it, k) => `<article class="c ${it.ativo === false ? "oc" : ""}" data-id="${esc(it.id)}">
+  $("mLista").innerHTML = !CAT.itens.length ? `<div class="empty">Nenhum tema ainda. Adicione o primeiro no formulário.</div>` : CAT.itens.map((it, k) => `<article class="c ${it.ativo === false ? "oc" : ""}" data-id="${esc(it.id)}">
     <div class="th">${thumb(it)}</div>
     <div class="bd"><div>${it.categoria ? `<span class="tag">${esc(it.categoria)}</span>` : ""}${it.ativo === false ? `<span class="st st-off">Oculto</span>` : ""}</div><h3>${esc(it.titulo)}</h3>${it.preco ? `<div class="preco">${esc(it.preco)}</div>` : ""}${it.descricao ? `<div class="meta">${esc(it.descricao)}</div>` : ""}</div>
     <div class="ac">
@@ -622,7 +622,7 @@ $("mLista").addEventListener("click", async e => {
   const card = b.closest(".c"), id = card.dataset.id, i = CAT.itens.findIndex(x => x.id === id), it = CAT.itens[i]; if (!it) return;
   const m = b.dataset.m;
   try {
-    if (m === "edit") { mEdit = id; mFile = null; $("mNome").value = it.titulo || ""; $("mCat").value = ["Infantil","Chás","15 anos","Casamento","Adulto"].includes(it.categoria) ? it.categoria : "Infantil"; $("mPreco").value = it.preco || ""; $("mDesc").value = it.descricao || ""; $("mPrev").innerHTML = thumb(it); $("mTit").textContent = "Editar modelo"; $("mB").textContent = "Salvar alterações"; $("mX").hidden = false; $("mMsg").textContent = "Escolha outro arquivo só se quiser trocar o vídeo."; $("mF").scrollIntoView({behavior:"smooth"}); }
+    if (m === "edit") { mEdit = id; mFile = null; $("mNome").value = it.titulo || ""; $("mCat").value = ["Infantil","Chás","15 anos","Casamento","Adulto"].includes(it.categoria) ? it.categoria : "Infantil"; $("mPreco").value = it.preco || ""; $("mDesc").value = it.descricao || ""; $("mPrev").innerHTML = thumb(it); $("mTit").textContent = "Editar tema"; $("mB").textContent = "Salvar alterações"; $("mX").hidden = false; $("mMsg").textContent = "Escolha outro arquivo só se quiser trocar o vídeo."; $("mF").scrollIntoView({behavior:"smooth"}); }
     if (m === "tog") { const r = await api(`/api/catalogo/${id}`, {method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ativo: it.ativo === false})}); CAT.itens[i] = r; desenhaCat(); }
     if (m === "up" || m === "down") {
       const j = m === "up" ? i - 1 : i + 1; if (j < 0 || j >= CAT.itens.length) return;
@@ -630,12 +630,12 @@ $("mLista").addEventListener("click", async e => {
       await Promise.all(CAT.itens.map((x, n) => x.ordem === n ? null : api(`/api/catalogo/${x.id}`, {method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ordem: n})}).then(r => Object.assign(x, r))));
       desenhaCat();
     }
-    if (m === "del" && !card.querySelector(".sure")) card.insertAdjacentHTML("beforeend", `<div class="sure">Apagar este modelo? <button class="sim" data-m="sim">Sim, apagar</button><button class="ghost" data-m="nao">Não</button></div>`);
+    if (m === "del" && !card.querySelector(".sure")) card.insertAdjacentHTML("beforeend", `<div class="sure">Apagar este tema? <button class="sim" data-m="sim">Sim, apagar</button><button class="ghost" data-m="nao">Não</button></div>`);
     if (m === "nao") card.querySelector(".sure")?.remove();
     if (m === "sim") { b.disabled = true; await api(`/api/catalogo/${id}`, {method:"DELETE"}); CAT.itens.splice(i, 1); desenhaCat(); }
   } catch (err) { b.textContent = "Erro"; }
 });
-const mReset = () => { mEdit = null; mFile = null; $("mF").reset(); $("mPrev").innerHTML = ""; $("mArq").value = ""; $("mTit").textContent = "Novo modelo"; $("mB").textContent = "Adicionar ao catálogo"; $("mX").hidden = true; };
+const mReset = () => { mEdit = null; mFile = null; $("mF").reset(); $("mPrev").innerHTML = ""; $("mArq").value = ""; $("mTit").textContent = "Novo tema"; $("mB").textContent = "Adicionar tema ao catálogo"; $("mX").hidden = true; };
 $("mX").addEventListener("click", () => { mReset(); $("mMsg").textContent = ""; });
 $("mDrop").addEventListener("click", () => $("mArq").click());
 $("mDrop").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("mArq").click(); } });
@@ -648,8 +648,8 @@ $("mArq").addEventListener("change", () => {
 });
 $("mF").addEventListener("submit", e => {
   e.preventDefault();
-  if (!$("mNome").value.trim()) { $("mMsg").textContent = "Dê um nome para o modelo."; return; }
-  if (!mFile && !mEdit) { $("mMsg").textContent = "Escolha o vídeo ou a imagem do modelo."; return; }
+  if (!$("mNome").value.trim()) { $("mMsg").textContent = "Dê um nome para o tema."; return; }
+  if (!mFile && !mEdit) { $("mMsg").textContent = "Escolha o vídeo ou a imagem do tema."; return; }
   const fd = new FormData(); fd.append("titulo", $("mNome").value.trim()); fd.append("categoria", $("mCat").value.trim()); fd.append("preco", $("mPreco").value.trim()); fd.append("descricao", $("mDesc").value.trim());
   if (mFile) fd.append("arquivo", mFile);
   const x = new XMLHttpRequest(); x.open(mEdit ? "PUT" : "POST", mEdit ? "/api/catalogo/" + mEdit : "/api/catalogo");
@@ -660,7 +660,7 @@ $("mF").addEventListener("submit", e => {
     if (x.status === 401) return showLogin();
     if (x.status >= 300) { $("mMsg").textContent = "Não deu certo: " + (j.erro || "tente de novo."); return; }
     const i = CAT.itens.findIndex(c => c.id === j.id); if (i >= 0) CAT.itens[i] = j; else CAT.itens.unshift(j);
-    mReset(); desenhaCat(); $("mMsg").textContent = "Pronto! O modelo já está no catálogo.";
+    mReset(); desenhaCat(); $("mMsg").textContent = "Pronto! O tema já está no catálogo.";
   };
   x.onerror = () => { $("mB").disabled = false; $("mBar").hidden = true; $("mMsg").textContent = "Falha na internet. Tente de novo."; };
   x.send(fd);
