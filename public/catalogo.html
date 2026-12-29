@@ -44,6 +44,12 @@ h1{font:600 32px/1.1 "Cormorant Garamond",Georgia,serif;text-align:center;margin
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}}
 .it{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+img,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.th,.ver,.bolas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.marca{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;overflow:hidden}
+.marca span{transform:rotate(-28deg);font:600 15px Jost;color:rgba(255,255,255,.55);text-shadow:0 1px 3px rgba(0,0,0,.35);white-space:nowrap;letter-spacing:.04em}
+.vbox{position:relative;display:inline-block}
+.vbox .marca span{font-size:22px}
 .th{position:relative;aspect-ratio:9/16;background:var(--rosa2);border:0;padding:0;display:block;width:100%}
 .th video,.th img{width:100%;height:100%;object-fit:cover;display:block}
 .th .pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;color:var(--rosa);box-shadow:0 6px 18px rgba(0,0,0,.2)}
@@ -91,6 +97,7 @@ const isV = m => /^video\//.test(m || "");
 const src = it => "/media/" + encodeURIComponent(it.arquivo);
 const pos = it => "/media/" + encodeURIComponent(it.capa);
 const zap = it => { const n = (D.config.whats || "").replace(/\D/g, ""), num = n.length >= 10 && n.length <= 11 ? "55" + n : n; return "https://wa.me/" + num + "?text=" + encodeURIComponent(`Olá! Vi o catálogo e quero o convite "${it.titulo}"${it.categoria ? " (" + it.categoria + ")" : ""}.`); };
+const marca = () => `<span class="marca" aria-hidden="true"><span>@${esc(D.config.insta || "jessica.convitescinema")}</span></span>`;
 const play = '<span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
 const ORDEM = ["Infantil", "Chás", "15 anos", "Casamento", "Adulto"];
 const slug = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -104,7 +111,7 @@ function abreCat(c){
   cat = c; $("vHome").hidden = true; $("vCat").hidden = false; $("catNome").textContent = c;
   const l = D.itens.filter(i => (i.categoria || "Outros") === c);
   $("grid").innerHTML = !l.length ? `<div class="vazio">Em breve, novos modelos.</div>` : l.map(it => `<article class="it">
-    <button type="button" class="th" data-v="${esc(it.id)}" aria-label="Ver ${esc(it.titulo)}">${isV(it.mime) ? `<video src="${src(it)}#t=0.8" ${it.capa ? `poster="${pos(it)}"` : ""} muted playsinline loop preload="metadata"></video>${play}` : `<img src="${src(it)}" alt="" loading="lazy">`}</button>
+    <button type="button" class="th" data-v="${esc(it.id)}" aria-label="Ver ${esc(it.titulo)}">${isV(it.mime) ? `<video src="${src(it)}#t=0.8" ${it.capa ? `poster="${pos(it)}"` : ""} muted playsinline loop preload="metadata" disablepictureinpicture controlslist="nodownload noplaybackrate"></video>${play}` : `<img src="${src(it)}" alt="" loading="lazy" draggable="false">`}${marca()}</button>
     <div class="bd"><h2>${esc(it.titulo)}</h2>${it.preco ? `<span class="pr">${esc(it.preco)}</span>` : ""}${it.descricao ? `<span class="ds">${esc(it.descricao)}</span>` : ""}
     ${D.config.whats ? `<a class="quero" href="${esc(zap(it))}" target="_blank" rel="noopener">Quero este</a>` : ""}</div></article>`).join("");
   try { const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) v.play().catch(()=>{}); else v.pause(); }), {threshold:.5}); $("grid").querySelectorAll("video").forEach(v => io.observe(v)); } catch {}
@@ -120,13 +127,17 @@ $("cats").addEventListener("click", e => { const b = e.target.closest("button[da
 $("grid").addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b) return;
   const it = D.itens.find(x => x.id === b.dataset.v); if (!it) return;
-  $("verM").innerHTML = isV(it.mime) ? `<video src="${src(it)}" playsinline controls autoplay loop></video>` : `<img src="${src(it)}" alt="">`;
+  $("verM").innerHTML = `<div class="vbox">${isV(it.mime) ? `<video src="${src(it)}" playsinline autoplay loop disablepictureinpicture controlslist="nodownload noplaybackrate"></video>` : `<img src="${src(it)}" alt="" draggable="false">`}${marca()}</div>`;
   $("verT").textContent = it.titulo + (it.preco ? " · " + it.preco : "");
   $("verQ").hidden = !D.config.whats; $("verQ").href = zap(it);
   $("ver").hidden = false; const v = $("verM").querySelector("video"); if (v) { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(()=>{}); }); }
 });
 const fecha = () => { $("ver").hidden = true; $("verM").innerHTML = ""; };
 $("verX").addEventListener("click", fecha);
+$("verM").addEventListener("click", () => { const v = $("verM").querySelector("video"); if (!v) return; if (v.muted) { v.muted = false; v.play().catch(()=>{}); } else if (v.paused) v.play().catch(()=>{}); else v.pause(); });
+// dificulta salvar: sem menu de toque longo, sem arrastar
+addEventListener("contextmenu", e => { if (e.target.closest(".th,.ver,.bolas")) e.preventDefault(); });
+addEventListener("dragstart", e => { if (e.target.closest(".th,.ver,.bolas")) e.preventDefault(); });
 $("ver").addEventListener("click", e => { if (e.target === $("ver")) fecha(); });
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("ver").hidden) fecha(); });
 fetch("/api/publico-catalogo").then(r => r.json()).then(d => {
