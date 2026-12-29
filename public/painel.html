@@ -266,14 +266,8 @@ input,select,textarea{background:#fff7f9!important;border-color:#f3cfdb!importan
   <p class="hint">Página com os seus temas de convite para mostrar às clientes. Cada tema tem um botão para pedir pelo WhatsApp. Use o link abaixo sempre que quiser divulgar.</p>
   <div class="catLink" id="catLink"></div>
   <div class="ac" style="padding:0;margin-top:10px"><button type="button" class="copy" id="catCopia">Copiar link</button><a class="ghost lk" id="catVer" target="_blank" rel="noopener" style="flex:1 1 auto">Ver catálogo</a><a class="zap" id="catZap" target="_blank" rel="noopener">Enviar no WhatsApp</a></div>
-  <h3 class="sec"><b>1</b>Apresentação</h3>
-  <form id="cfgF" autocomplete="off">
-   <label for="cfgTit">Título</label><input id="cfgTit" placeholder="Convites em vídeo" maxlength="80">
-   <label for="cfgSub">Texto de apresentação</label><textarea id="cfgSub" maxlength="200" placeholder="Escolha o seu modelo. Cada convite é feito com o nome, a data e os detalhes da sua festa."></textarea>
-   <div class="row"><div><label for="cfgWa">Seu WhatsApp para pedidos</label><input id="cfgWa" inputmode="tel" placeholder="(00) 00000-0000"></div><div><label for="cfgIg">Instagram</label><input id="cfgIg" placeholder="jessica.convitescinema"></div></div>
-   <button class="main-btn" type="submit" id="cfgB">Salvar apresentação</button><p class="msg" id="cfgMsg"></p>
-  </form>
-  <h3 class="sec"><b>2</b><span id="mTit">Novo tema</span></h3>
+  <h3 class="sec"><b>1</b><span id="mTit">Subir tema para o catálogo</span></h3>
+  <p class="hint">Aqui você sobe os temas que as clientes vão ver no catálogo. Não é o convite da cliente: esse fica na aba Convites.</p>
   <form id="mF" autocomplete="off">
    <label for="mNome">Nome do tema</label><input id="mNome" placeholder="Ex.: Fazendinha rosa" maxlength="80">
    <div class="row"><div><label for="mCat">Categoria</label><select id="mCat"><option>Infantil</option><option>Chás</option><option>15 anos</option><option>Casamento</option><option>Adulto</option></select></div><div><label for="mPreco">Preço (opcional)</label><input id="mPreco" placeholder="Ex.: R$ 49,90" maxlength="30"></div></div>
@@ -285,6 +279,13 @@ input,select,textarea{background:#fff7f9!important;border-color:#f3cfdb!importan
    <button class="main-btn" type="submit" id="mB">Adicionar tema ao catálogo</button>
    <button class="ghost" type="button" id="mX" style="width:100%;margin-top:8px" hidden>Cancelar edição</button>
    <p class="msg" id="mMsg"></p>
+  </form>
+  <h3 class="sec"><b>2</b>Apresentação do catálogo</h3>
+  <form id="cfgF" autocomplete="off">
+   <label for="cfgTit">Título</label><input id="cfgTit" placeholder="Convites em vídeo" maxlength="80">
+   <label for="cfgSub">Texto de apresentação</label><textarea id="cfgSub" maxlength="200" placeholder="Escolha o seu modelo. Cada convite é feito com o nome, a data e os detalhes da sua festa."></textarea>
+   <div class="row"><div><label for="cfgWa">Seu WhatsApp para pedidos</label><input id="cfgWa" inputmode="tel" placeholder="(00) 00000-0000"></div><div><label for="cfgIg">Instagram</label><input id="cfgIg" placeholder="jessica.convitescinema"></div></div>
+   <button class="main-btn" type="submit" id="cfgB">Salvar apresentação</button><p class="msg" id="cfgMsg"></p>
   </form>
  </section>
  <section>
@@ -622,7 +623,7 @@ $("mLista").addEventListener("click", async e => {
   const card = b.closest(".c"), id = card.dataset.id, i = CAT.itens.findIndex(x => x.id === id), it = CAT.itens[i]; if (!it) return;
   const m = b.dataset.m;
   try {
-    if (m === "edit") { mEdit = id; mFile = null; $("mNome").value = it.titulo || ""; $("mCat").value = ["Infantil","Chás","15 anos","Casamento","Adulto"].includes(it.categoria) ? it.categoria : "Infantil"; $("mPreco").value = it.preco || ""; $("mDesc").value = it.descricao || ""; $("mPrev").innerHTML = thumb(it); $("mTit").textContent = "Editar tema"; $("mB").textContent = "Salvar alterações"; $("mX").hidden = false; $("mMsg").textContent = "Escolha outro arquivo só se quiser trocar o vídeo."; $("mF").scrollIntoView({behavior:"smooth"}); }
+    if (m === "edit") { mEdit = id; mFile = null; $("mNome").value = it.titulo || ""; $("mCat").value = ["Infantil","Chás","15 anos","Casamento","Adulto"].includes(it.categoria) ? it.categoria : "Infantil"; $("mPreco").value = it.preco || ""; $("mDesc").value = it.descricao || ""; $("mPrev").innerHTML = thumb(it); $("mTit").textContent = "Editar tema do catálogo"; $("mB").textContent = "Salvar alterações"; $("mX").hidden = false; $("mMsg").textContent = "Escolha outro arquivo só se quiser trocar o vídeo."; $("mF").scrollIntoView({behavior:"smooth"}); }
     if (m === "tog") { const r = await api(`/api/catalogo/${id}`, {method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ativo: it.ativo === false})}); CAT.itens[i] = r; desenhaCat(); }
     if (m === "up" || m === "down") {
       const j = m === "up" ? i - 1 : i + 1; if (j < 0 || j >= CAT.itens.length) return;
@@ -635,7 +636,7 @@ $("mLista").addEventListener("click", async e => {
     if (m === "sim") { b.disabled = true; await api(`/api/catalogo/${id}`, {method:"DELETE"}); CAT.itens.splice(i, 1); desenhaCat(); }
   } catch (err) { b.textContent = "Erro"; }
 });
-const mReset = () => { mEdit = null; mFile = null; $("mF").reset(); $("mPrev").innerHTML = ""; $("mArq").value = ""; $("mTit").textContent = "Novo tema"; $("mB").textContent = "Adicionar tema ao catálogo"; $("mX").hidden = true; };
+const mReset = () => { mEdit = null; mFile = null; $("mF").reset(); $("mPrev").innerHTML = ""; $("mArq").value = ""; $("mTit").textContent = "Subir tema para o catálogo"; $("mB").textContent = "Adicionar tema ao catálogo"; $("mX").hidden = true; };
 $("mX").addEventListener("click", () => { mReset(); $("mMsg").textContent = ""; });
 $("mDrop").addEventListener("click", () => $("mArq").click());
 $("mDrop").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("mArq").click(); } });
