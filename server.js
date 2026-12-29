@@ -129,10 +129,21 @@ const CAT_CAMPOS = ["titulo", "categoria", "preco", "descricao"];
 const catLista = (todos) => Object.entries(catalogo.itens).map(([id, c]) => ({ id, ...c })).filter(c => todos || c.ativo !== false).sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0) || (b.criado || 0) - (a.criado || 0));
 app.get("/api/catalogo", need, (req, res) => res.json({ config: { ...catalogo.config, categorias: catalogo.config.categorias || CATS_PADRAO }, itens: catLista(true) }));
 app.put("/api/catalogo-config", need, (req, res) => {
-  const b = req.body || {}; catalogo.config = { capas: catalogo.config.capas || {}, categorias: catalogo.config.categorias, sepMM: catalogo.config.sepMM, whats: String(b.whats || "").slice(0, 30), titulo: String(b.titulo || "").slice(0, 80), subtitulo: String(b.subtitulo || "").slice(0, 200), insta: String(b.insta || "").replace(/^@/, "").slice(0, 40) };
+  const b = req.body || {}; catalogo.config = { capas: catalogo.config.capas || {}, categorias: catalogo.config.categorias, sepMM: catalogo.config.sepMM, juntaMM: catalogo.config.juntaMM, whats: String(b.whats || "").slice(0, 30), titulo: String(b.titulo || "").slice(0, 80), subtitulo: String(b.subtitulo || "").slice(0, 200), insta: String(b.insta || "").replace(/^@/, "").slice(0, 40) };
   saveCat(); res.json({ ...catalogo.config, categorias: catalogo.config.categorias || CATS_PADRAO });
 });
 const CATS_PADRAO = ["Infantil", "Chás", "15 anos", "Casamento", "Adulto"];
+// junta Menina / Menino de volta em Infantil (pedido da Jéssica, 29/12/2026)
+function juntaInfantil(){
+  if (catalogo.config.juntaMM) return;
+  catalogo.config.sepMM = catalogo.config.sepMM || 1;
+  for (const it of Object.values(catalogo.itens)) if (it.categoria === "Menina" || it.categoria === "Menino") it.categoria = "Infantil";
+  let l = (catalogo.config.categorias || CATS_PADRAO).filter(c => c !== "Menina" && c !== "Menino");
+  if (!l.includes("Infantil")) l.unshift("Infantil");
+  catalogo.config.categorias = l;
+  const cp = catalogo.config.capas || {}; for (const c of ["Menina", "Menino"]) if (cp[c]) { fs.rm(path.join(UP, cp[c]), () => {}); delete cp[c]; }
+  catalogo.config.juntaMM = 1; saveCat();
+}
 // separação única dos temas infantis em Menina / Menino (pedido da Jéssica, 29/12/2026)
 (function separaMeninoMenina(){
   if (catalogo.config.sepMM) return;
@@ -143,6 +154,7 @@ const CATS_PADRAO = ["Infantil", "Chás", "15 anos", "Casamento", "Adulto"];
   for (const c of ["Menino", "Menina"]) if (!l.includes(c)) l.splice(Math.max(l.indexOf("Infantil"), 0), 0, c);
   catalogo.config.categorias = l; catalogo.config.sepMM = mudou || 1; saveCat();
 })();
+juntaInfantil();
 app.put("/api/catalogo-categorias", need, (req, res) => {
   const l = Array.isArray(req.body?.categorias) ? req.body.categorias : null; if (!l) return res.status(400).json({ erro: "Lista inválida" });
   const vistos = new Set(), lista = [];

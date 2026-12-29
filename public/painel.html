@@ -291,7 +291,7 @@ input,select,textarea{background:#fff7f9!important;border-color:#f3cfdb!importan
   <h3 class="sec"><b>2</b>Categorias</h3>
   <p class="hint">Cada categoria vira uma bolinha no catálogo. Coloque a foto de cada uma — sem foto, uso a imagem do primeiro tema.</p>
   <div class="cfotos" id="cFotos"></div>
-  <form class="cnova" id="cNovaF"><input id="cNova" maxlength="40" placeholder="Nova categoria, ex.: Batizado" aria-label="Nova categoria"><button type="submit" class="ghost">+ Cadastrar</button></form>
+  <form class="cnova" id="cNovaF"><input id="cNova" maxlength="40" placeholder="Nova categoria, ex.: Batizado" aria-label="Nova categoria"><button type="submit" class="ghost">+ Adicionar</button></form>
   <p class="msg" id="cMsg"></p>
   <input id="cArq" type="file" accept="image/*" hidden>
   <h3 class="sec"><b>3</b>Apresentação do catálogo</h3>
@@ -616,18 +616,18 @@ let CATS = [];
 let cAlvo = null;
 function enchSelect(){ const s = $("mCat"), v = s.value, extra = CAT.itens.map(i => i.categoria).filter(c => c && !CATS.includes(c)); s.innerHTML = [...CATS, ...new Set(extra)].map(c => `<option>${esc(c)}</option>`).join(""); if ([...s.options].some(o => o.value === v)) s.value = v; }
 async function salvaCats(l, msg){ try { const j = await api("/api/catalogo-categorias", {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({categorias: l})}); CAT.config.categorias = CATS = j.categorias; $("cMsg").textContent = msg || ""; } catch (e) { $("cMsg").textContent = e.message; } desenhaFotos(); }
-$("cNovaF").addEventListener("submit", e => { e.preventDefault(); const n = $("cNova").value.replace(/\s+/g, " ").trim(); if (!n) return; if (CATS.some(c => c.toLowerCase() === n.toLowerCase())) { $("cMsg").textContent = "Essa categoria já existe."; return; } $("cNova").value = ""; salvaCats([...CATS, n], `Categoria "${n}" cadastrada.`); });
+$("cNovaF").addEventListener("submit", e => { e.preventDefault(); const n = $("cNova").value.replace(/\s+/g, " ").trim(); if (!n) return; if (CATS.some(c => c.toLowerCase() === n.toLowerCase())) { $("cMsg").textContent = "Essa categoria já existe."; return; } $("cNova").value = ""; salvaCats([...CATS, n], `Categoria "${n}" adicionada.`); });
 function desenhaFotos(){
   CATS = (CAT.config && CAT.config.categorias) || CATS; enchSelect();
   const capas = (CAT.config && CAT.config.capas) || {};
   $("cFotos").innerHTML = CATS.map((c, k) => { const f = capas[c], it = CAT.itens.find(i => i.categoria === c);
     const img = f ? `<img src="/media/${encodeURIComponent(f)}" alt="">` : it?.capa ? `<img src="/media/${encodeURIComponent(it.capa)}" alt="" style="opacity:.55">` : "";
-    return `<div class="cf"><span class="cb">${img}</span><b>${esc(c)}</b><span class="cfa"><button type="button" class="ghost" data-cf="${esc(c)}">${f ? "Trocar" : "Colocar foto"}</button>${f ? `<button type="button" class="ghost" data-cr="${esc(c)}">Tirar</button>` : ""}<button type="button" class="ghost mv" data-cu="${k}" ${k === 0 ? "disabled" : ""} aria-label="Subir">↑</button><button type="button" class="ghost mv" data-cx="${k}" aria-label="Excluir categoria">×</button></span></div>`; }).join("") || `<div class="empty">Nenhuma categoria. Cadastre a primeira abaixo.</div>`;
+    return `<div class="cf"><span class="cb">${img}</span><b>${esc(c)}</b><span class="cfa"><button type="button" class="ghost" data-cf="${esc(c)}">${f ? "Trocar" : "Colocar foto"}</button>${f ? `<button type="button" class="ghost" data-cr="${esc(c)}">Tirar</button>` : ""}<button type="button" class="ghost mv" data-cu="${k}" ${k === 0 ? "disabled" : ""} aria-label="Subir">↑</button><button type="button" class="ghost mv" data-cx="${k}" aria-label="Remover categoria">Remover</button></span></div>`; }).join("") || `<div class="empty">Nenhuma categoria. Cadastre a primeira abaixo.</div>`;
 }
 $("cFotos").addEventListener("click", async e => {
   const t = e.target.closest("[data-cf]"), r = e.target.closest("[data-cr]"), u = e.target.closest("[data-cu]"), x = e.target.closest("[data-cx]");
   if (u) { const k = +u.dataset.cu, l = [...CATS]; [l[k - 1], l[k]] = [l[k], l[k - 1]]; return salvaCats(l); }
-  if (x) { const c = CATS[+x.dataset.cx], n = CAT.itens.filter(i => i.categoria === c).length; if (n) { $("cMsg").textContent = `"${c}" tem ${n} tema${n > 1 ? "s" : ""}. Mude ${n > 1 ? "eles" : "ele"} de categoria antes de excluir.`; return; } if (!confirm(`Excluir a categoria "${c}"?`)) return; return salvaCats(CATS.filter(z => z !== c), `Categoria "${c}" excluída.`); }
+  if (x) { const c = CATS[+x.dataset.cx], n = CAT.itens.filter(i => i.categoria === c).length; if (n) { $("cMsg").textContent = `"${c}" tem ${n} tema${n > 1 ? "s" : ""}. Mude ${n > 1 ? "eles" : "ele"} de categoria antes de remover.`; return; } if (!confirm(`Remover a categoria "${c}"?`)) return; return salvaCats(CATS.filter(z => z !== c), `Categoria "${c}" removida.`); }
   if (t) { cAlvo = t.dataset.cf; $("cArq").value = ""; $("cArq").click(); }
   if (r) { const fd = new FormData(); fd.append("categoria", r.dataset.cr); r.textContent = "…"; const x = await fetch("/api/catalogo-categoria", {method:"POST", body: fd}); const j = await x.json().catch(() => ({})); if (x.ok) { CAT.config.capas = j.capas; desenhaFotos(); } }
 });
