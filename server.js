@@ -141,7 +141,7 @@ function juntaInfantil(){
   let l = (catalogo.config.categorias || CATS_PADRAO).filter(c => c !== "Menina" && c !== "Menino");
   if (!l.includes("Infantil")) l.unshift("Infantil");
   catalogo.config.categorias = l;
-  const cp = catalogo.config.capas || {}; for (const c of ["Menina", "Menino"]) if (cp[c]) { fs.rm(path.join(UP, cp[c]), () => {}); delete cp[c]; }
+  const cp = catalogo.config.capas || (catalogo.config.capas = {}); for (const c of ["Menina", "Menino"]) if (cp[c]) { if (!cp.Infantil) cp.Infantil = cp[c]; else fs.rm(path.join(UP, cp[c]), () => {}); delete cp[c]; }
   catalogo.config.juntaMM = 1; saveCat();
 }
 // separação única dos temas infantis em Menina / Menino (pedido da Jéssica, 29/12/2026)
