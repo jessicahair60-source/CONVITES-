@@ -8,7 +8,7 @@
 <meta property="og:title" content="Catálogo de convites digitais">
 <meta property="og:description" content="Escolha o seu convite em vídeo">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--rosa:#d4628a;--rosa2:#fdeaf0;--ink:#3d1f33;--soft:#8a6a7c;--line:#f3dce4}
 *{box-sizing:border-box;min-width:0}
@@ -171,6 +171,21 @@ button,a{touch-action:manipulation}
 .ver .va a{flex:1;justify-content:center}
 .ver .va a,.ver .va button{min-height:46px}
 @media(max-width:360px){.hero h1{font-size:30px}.bolas .bo{width:26vw}.bd h2{font-size:13.5px!important}}
+/* ---- fontes em destaque ---- */
+:root{--ink:#341629}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+.hero .sub{font-weight:600;letter-spacing:.2em}
+.hero h1,.oferta h2,.tsec,.volta h2,.fale b{font-weight:700!important;letter-spacing:-.005em;color:var(--ink)}
+.ben li{font-weight:600;color:var(--ink)}
+.incl{font-weight:600}
+.preco{color:#7a5a6c}
+.preco b{font-weight:700;letter-spacing:-.01em}
+.bolas button{font-weight:600!important;color:var(--ink)}
+.bd h2{font-weight:600!important;color:var(--ink)}
+.pr{font-weight:600!important}
+.exp,.quero,.fale a{font-weight:600!important;letter-spacing:.01em}
+.demoapp{font-weight:600}
+.fale span{color:#7a5a6c}
 /* ---- responsivo (mobile-first) ---- */
 .hero h1{font-size:clamp(28px,8vw,40px)}
 .oferta h2{font-size:clamp(20px,5.6vw,26px)}
