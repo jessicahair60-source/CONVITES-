@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fdeef3">
 <title>Catálogo de convites</title>
 <meta property="og:title" content="Catálogo de convites digitais">
 <meta property="og:description" content="Escolha o seu convite em vídeo">
@@ -127,6 +128,26 @@ body.emcat .w{padding-top:0}
 .fale b{font-size:21px}
 .fale span{font-size:13.5px}
 .rod{font-size:12px}
+/* ---- celular ---- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+button,a{touch-action:manipulation}
+.w{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.bolas{display:flex;flex-wrap:wrap;justify-content:center;gap:20px 0;max-width:600px}
+.bolas button{flex:0 0 33.333%;padding:0 4px}
+.bolas .bo{width:min(27vw,112px)}
+@media(min-width:600px){.bolas button{flex-basis:25%}}
+.volta{padding-top:calc(10px + env(safe-area-inset-top));margin-left:calc(-1 * max(14px,env(safe-area-inset-left)));margin-right:calc(-1 * max(14px,env(safe-area-inset-right)))}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 16px}}
+@media(min-width:960px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.quero{min-height:40px!important;margin-top:auto!important}.bd{padding-bottom:0}.bd h2+.quero,.bd .pr+.quero,.bd .ds+.quero{margin-top:auto!important}.bd::after{content:"";order:1}.bd{min-height:0}.bd>.quero{position:static!important}.bd{display:grid;grid-template-rows:auto auto 1fr auto}.bd>.quero{grid-row:4;margin-top:10px!important}
+.ver{padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+.ver video,.ver img{max-height:calc(100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-width:min(100%,460px)}
+.ver .va{width:100%;max-width:460px}
+.ver .va a{flex:1;justify-content:center}
+.ver .va a,.ver .va button{min-height:46px}
+@media(max-width:360px){.hero h1{font-size:30px}.bolas .bo{width:26vw}.bd h2{font-size:13.5px!important}}
 </style>
 </head>
 <body>
@@ -190,9 +211,9 @@ $("grid").addEventListener("click", e => {
   $("verM").innerHTML = `<div class="vbox">${isV(it.mime) ? `<video src="${src(it)}" playsinline autoplay loop disablepictureinpicture controlslist="nodownload noplaybackrate"></video>` : `<img src="${src(it)}" alt="" draggable="false">`}</div>`;
   $("verT").textContent = it.titulo + (it.preco ? " · " + it.preco : "");
   $("verQ").hidden = !D.config.whats; $("verQ").href = zap(it);
-  $("ver").hidden = false; const v = $("verM").querySelector("video"); if (v) { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(()=>{}); }); }
+  $("ver").hidden = false; document.documentElement.style.overflow = "hidden"; const v = $("verM").querySelector("video"); if (v) { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(()=>{}); }); }
 });
-const fecha = () => { $("ver").hidden = true; $("verM").innerHTML = ""; };
+const fecha = () => { $("ver").hidden = true; document.documentElement.style.overflow = ""; $("verM").innerHTML = ""; };
 $("verX").addEventListener("click", fecha);
 $("verM").addEventListener("click", () => { const v = $("verM").querySelector("video"); if (!v) return; if (v.muted) { v.muted = false; v.play().catch(()=>{}); } else if (v.paused) v.play().catch(()=>{}); else v.pause(); });
 // dificulta salvar: sem menu de toque longo, sem arrastar
