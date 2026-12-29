@@ -244,11 +244,16 @@ function render(c){
   const v = document.querySelector("video");
   if (!v) return;
   v.muted = false;
-  v.play().then(() => $("som")?.remove()).catch(() => { v.muted = true; $("som").hidden = false; v.play().catch(()=>{}); });
-  const liga = e => { if (e.target.closest("a")) return; const ov = !!$("som") && e.target.closest("#som"); v.muted = false; if (ov) v.currentTime = 0; v.play().catch(()=>{}); $("som")?.remove(); };
-  ["pointerdown","touchstart"].forEach(x => document.addEventListener(x, liga, {once:true, capture:true}));
+  // começa sempre tocando (mudo, que todo navegador deixa) e liga o som no primeiro toque em qualquer lugar
+  v.muted = true; v.autoplay = true;
+  const tenta = () => v.play().catch(() => {}); tenta();
+  v.addEventListener("canplay", () => { if (v.paused) tenta(); }, {once: true});
+  $("som").hidden = false;
+  let ligado = false;
+  const liga = e => { if (ligado || e.target.closest("a")) return; ligado = true; const ov = e.target.closest("#som, video, .media"); v.muted = false; if (ov) v.currentTime = 0; v.play().catch(() => { v.muted = true; ligado = false; tenta(); }); $("som")?.remove(); };
+  ["pointerdown", "touchstart", "click"].forEach(x => document.addEventListener(x, liga, {capture: true, passive: true}));
   v.addEventListener("volumechange", () => { if (!v.muted) $("som")?.remove(); });
-  let toques = 0; v.addEventListener("click", () => { if (toques++ === 0 && !v.muted) return; if (v.muted) { v.muted = false; $("som")?.remove(); v.play().catch(()=>{}); } else if (v.paused) v.play().catch(()=>{}); else v.pause(); });
+  v.addEventListener("pause", () => { if (!v.ended) setTimeout(() => { if (v.paused && !v.ended) tenta(); }, 300); });
   let fim = false;
   const acabou = () => { if (fim) return; fim = true; mostra(); };
   v.addEventListener("ended", () => { acabou(); v.currentTime = 0; v.play().catch(()=>{}); });
