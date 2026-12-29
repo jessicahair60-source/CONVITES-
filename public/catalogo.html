@@ -70,24 +70,53 @@ img,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-
 .ver .va{display:flex;gap:8px}
 .ver .va a,.ver .va button{min-height:42px;padding:0 18px;border-radius:999px;border:0;font:500 14px Jost;text-decoration:none;display:flex;align-items:center}
 .ver .va a{background:var(--rosa);color:#fff}.ver .va button{background:#fff;color:var(--ink)}
+
+.hero{text-align:center;margin-bottom:22px}
+.hero .sub{letter-spacing:.02em}
+.hero h1{font-size:34px;margin:4px 0 8px}
+.orn{display:flex;align-items:center;justify-content:center;gap:10px;color:#c9a75c;margin:0 auto 10px;max-width:220px}
+.orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#d9b866,transparent)}
+.orn span{font-size:12px}
+.intro{margin-bottom:16px!important}
+.passos{list-style:none;padding:0;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:13px;color:var(--soft)}
+.passos li{display:flex;align-items:center;gap:6px}
+.passos b{width:20px;height:20px;border-radius:50%;background:var(--rosa);color:#fff;font:600 11px/20px Jost;text-align:center}
+.esc{font:500 13px Jost!important;color:var(--soft)!important;letter-spacing:.02em;margin:4px 0 18px!important}
+.bolas button{font:500 14px/1.2 Jost!important}
+.bolas small{font-size:11px!important}
+.dica{text-align:center;font-size:13px;color:var(--soft);margin:-6px 0 14px}
+.it{box-shadow:0 8px 22px rgba(212,98,138,.08)}
+.bd h2{font:500 15px/1.3 Jost!important}
+.pr{color:var(--rosa)!important;font-size:14px!important}
+.quero{min-height:36px!important;font-size:13px!important}
+.fale{display:grid;gap:4px;justify-items:center;text-align:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 16px;margin:26px auto 0;max-width:420px}
+.fale b{font:600 20px "Cormorant Garamond",serif}
+.fale span{font-size:14px;color:var(--soft)}
+.fale a{margin-top:8px;min-height:40px;padding:0 20px;border-radius:999px;background:var(--rosa);color:#fff;text-decoration:none;font:500 14px Jost;display:flex;align-items:center}
 </style>
 </head>
 <body>
 <div class="w">
- <div class="sub">Catálogo</div>
- <h1 id="tit">Convites em vídeo</h1>
- <p class="intro" id="intro">Escolha o seu tema. Cada convite é feito com o nome, a data e os detalhes da sua festa.</p>
+ <header class="hero">
+  <div class="sub">Convites da Jéssica</div>
+  <h1 id="tit">Convites em vídeo</h1>
+  <div class="orn" aria-hidden="true"><i></i><span>✦</span><i></i></div>
+  <p class="intro" id="intro">Escolha o seu tema. Cada convite é feito com o nome, a data e os detalhes da sua festa.</p>
+  <ul class="passos"><li><b>1</b>Escolha o tema</li><li><b>2</b>Envie os dados da festa</li><li><b>3</b>Receba o convite pronto</li></ul>
+ </header>
  <section id="vHome">
   <p class="esc">Clique na categoria desejada</p>
   <div class="bolas" id="cats"><div class="vazio">Carregando…</div></div>
  </section>
  <section id="vCat" hidden>
   <div class="volta"><button type="button" id="voltar">← Categorias</button><h2 id="catNome"></h2><span></span></div>
+  <p class="dica">Toque no vídeo para assistir com som</p>
   <div class="grid" id="grid"></div>
  </section>
+ <section class="fale" id="fale" hidden><b>Não achou o tema que queria?</b><span>Eu crio um convite do jeitinho que você imaginou.</span><a id="faleZap" target="_blank" rel="noopener">Falar no WhatsApp</a></section>
  <p class="rod" id="rod"></p>
 </div>
-<div class="ver" id="ver" hidden role="dialog" aria-modal="true" aria-label="Modelo"><div id="verM"></div><div class="vt" id="verT"></div><div class="va"><a id="verQ" target="_blank" rel="noopener">Quero este convite</a><button type="button" id="verX">Fechar</button></div></div>
+<div class="ver" id="ver" hidden role="dialog" aria-modal="true" aria-label="Modelo"><div id="verM"></div><div class="vt" id="verT"></div><div class="va"><a id="verQ" target="_blank" rel="noopener">Quero este tema</a><button type="button" id="verX">Fechar</button></div></div>
 <script>
 {
 const $ = i => document.getElementById(i);
@@ -96,23 +125,23 @@ let D = {config:{}, itens:[]}, cat = "";
 const isV = m => /^video\//.test(m || "");
 const src = it => "/media/" + encodeURIComponent(it.arquivo);
 const pos = it => "/media/" + encodeURIComponent(it.capa);
-const zap = it => { const n = (D.config.whats || "").replace(/\D/g, ""), num = n.length >= 10 && n.length <= 11 ? "55" + n : n; return "https://wa.me/" + num + "?text=" + encodeURIComponent(`Olá! Vi o catálogo e quero o convite "${it.titulo}"${it.categoria ? " (" + it.categoria + ")" : ""}.`); };
+const zap = it => { const n = (D.config.whats || "").replace(/\D/g, ""), num = n.length >= 10 && n.length <= 11 ? "55" + n : n; return "https://wa.me/" + num + "?text=" + encodeURIComponent(`Olá! Vi o catálogo e quero o tema "${it.titulo}"${it.categoria ? " (" + it.categoria + ")" : ""}. Pode me passar como funciona?`); };
 const play = '<span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
 const ORDEM = ["Infantil", "Chás", "15 anos", "Casamento", "Adulto"];
 const slug = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 function categorias(){ const tem = new Set(D.itens.map(i => i.categoria || "Outros")); return [...ORDEM.filter(c => tem.has(c)), ...[...tem].filter(c => !ORDEM.includes(c))]; }
 function home(){
   const cats = categorias();
-  const capa = c => { const it = D.itens.find(i => (i.categoria || "Outros") === c); return !it ? "" : it.capa ? `<img src="${pos(it)}" alt="" loading="lazy">` : isV(it.mime) ? `<video src="${src(it)}#t=2" muted playsinline preload="metadata"></video>` : `<img src="${src(it)}" alt="" loading="lazy">`; };
+  const capa = c => { const it = D.itens.find(i => (i.categoria || "Outros") === c); return !it ? "" : it.capa ? `<img src="${pos(it)}" alt="" loading="lazy">` : isV(it.mime) ? `<video src="${src(it)}#t=2" muted playsinline preload="metadata"></video>` : `<img src="${src(it)}" alt="" >`; };
   $("cats").innerHTML = !cats.length ? `<div class="vazio">Em breve, novos temas.</div>` : cats.map(c => { const n = D.itens.filter(i => (i.categoria || "Outros") === c).length; return `<button type="button" data-c="${esc(c)}"><span class="bo"><i>${capa(c)}</i></span>${esc(c)}<small>${n} ${n === 1 ? "tema" : "temas"}</small></button>`; }).join("");
 }
 function abreCat(c){
   cat = c; $("vHome").hidden = true; $("vCat").hidden = false; $("catNome").textContent = c;
   const l = D.itens.filter(i => (i.categoria || "Outros") === c);
   $("grid").innerHTML = !l.length ? `<div class="vazio">Em breve, novos temas.</div>` : l.map(it => `<article class="it">
-    <button type="button" class="th" data-v="${esc(it.id)}" aria-label="Ver ${esc(it.titulo)}">${isV(it.mime) ? `<video src="${src(it)}#t=0.8" ${it.capa ? `poster="${pos(it)}"` : ""} muted playsinline loop preload="metadata" disablepictureinpicture controlslist="nodownload noplaybackrate"></video>${play}` : `<img src="${src(it)}" alt="" loading="lazy" draggable="false">`}</button>
+    <button type="button" class="th" data-v="${esc(it.id)}" aria-label="Ver ${esc(it.titulo)}">${isV(it.mime) ? `<video src="${src(it)}#t=2" ${it.capa ? `poster="${pos(it)}"` : ""} muted playsinline loop preload="metadata" disablepictureinpicture controlslist="nodownload noplaybackrate"></video>${play}` : `<img src="${src(it)}" alt="" loading="lazy" draggable="false">`}</button>
     <div class="bd"><h2>${esc(it.titulo)}</h2>${it.preco ? `<span class="pr">${esc(it.preco)}</span>` : ""}${it.descricao ? `<span class="ds">${esc(it.descricao)}</span>` : ""}
-    ${D.config.whats ? `<a class="quero" href="${esc(zap(it))}" target="_blank" rel="noopener">Quero este</a>` : ""}</div></article>`).join("");
+    ${D.config.whats ? `<a class="quero" href="${esc(zap(it))}" target="_blank" rel="noopener">Quero este tema</a>` : ""}</div></article>`).join("");
   try { const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) v.play().catch(()=>{}); else v.pause(); }), {threshold:.5}); $("grid").querySelectorAll("video").forEach(v => io.observe(v)); } catch {}
   window.scrollTo(0, 0);
 }
@@ -144,6 +173,7 @@ fetch("/api/publico-catalogo").then(r => r.json()).then(d => {
   if (d.config.titulo) { $("tit").textContent = d.config.titulo; document.title = d.config.titulo; }
   if (d.config.subtitulo) $("intro").textContent = d.config.subtitulo;
   const ig = d.config.insta || "jessica.convitescinema";
+  if (d.config.whats) { const n = d.config.whats.replace(/\D/g, ""), num = n.length >= 10 && n.length <= 11 ? "55" + n : n; $("faleZap").href = "https://wa.me/" + num + "?text=" + encodeURIComponent("Olá! Vi o catálogo e quero um convite personalizado."); $("fale").hidden = false; }
   $("rod").innerHTML = `Feito por <a href="https://www.instagram.com/${esc(ig)}/" target="_blank" rel="noopener">@${esc(ig)}</a>`;
   rota();
 }).catch(() => { $("grid").innerHTML = `<div class="vazio">Não foi possível carregar. Tente de novo.</div>`; });
