@@ -254,6 +254,34 @@ body{background:radial-gradient(120% 60% at 50% 0,#fbe3ec 0,#fdf1f5 45%,#fffaf8 
 .cel{border-radius:20px}.cel .tela{border-radius:17px}
 .cel .pl{width:38px;height:38px}.cel .pl svg{width:15px;height:15px}
 @media(min-width:768px){.of{grid-template-columns:150px minmax(0,1fr)}}
+/* ---- dourado em destaque e botões luxuosos ---- */
+:root{--ouro:#a87b23;--ouroM:linear-gradient(135deg,#8f6516 0%,#d6a840 22%,#f7e29a 45%,#c9952e 62%,#8f6516 100%)}
+.hero .sub,.incl{background:var(--ouroM);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.hero .sub{font-size:12.5px;font-weight:700}
+.incl{font-weight:700;font-size:13px}
+.orn span{color:#c9952e;font-size:14px}
+.orn i{height:1.5px;background:linear-gradient(90deg,transparent,#d6a840,transparent)}
+.oferta h2::after,.tsec::after{height:2px;width:54px;border-radius:2px;background:var(--ouroM)}
+.oferta::before{padding:1.5px;background:var(--ouroM)}
+.cel{background:var(--ouroM);padding:3.5px}
+.ben li i{background:var(--ouroM);border:0;color:#fff}
+.ben li i svg{stroke-width:1.9}
+.pr{background:var(--ouroM);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-weight:700!important}
+.bolas .bo{background:var(--ouroM);padding:3.5px}
+.th{box-shadow:0 10px 26px rgba(61,31,51,.14),0 0 0 1.5px rgba(214,168,64,.6)}
+.volta button{color:#a87b23;border:1.5px solid #e3c47a}
+.rod a{background:var(--ouroM);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-weight:600}
+.demoapp{color:#a87b23;text-decoration-color:#d6a840}
+/* botões */
+.exp,.fale a,.ver .va a{position:relative;overflow:hidden;isolation:isolate;border:0;background:linear-gradient(135deg,#e2799f 0%,#c9507c 55%,#a83d65 100%)!important;color:#fff!important;font-weight:600!important;letter-spacing:.06em;text-transform:uppercase;font-size:12.5px!important;box-shadow:0 10px 22px rgba(168,61,101,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+.exp::before,.fale a::before,.ver .va a::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--ouroM);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.exp::after,.fale a::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-20deg);animation:brilho 4.5s ease-in-out infinite;pointer-events:none;z-index:-1}
+@keyframes brilho{0%,60%{left:-60%}100%{left:130%}}
+.quero{position:relative;background:#fff!important;border:0!important;color:#9c3a62!important;font-weight:600!important;letter-spacing:.05em;text-transform:uppercase;font-size:11px!important}
+.quero::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--ouroM);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.quero:active{background:linear-gradient(135deg,#e2799f,#c9507c)!important;color:#fff!important}
+@media (prefers-reduced-motion:reduce){.exp::after,.fale a::after{animation:none;display:none}}
+.bd>.quero,.quero{position:relative!important}
 </style>
 </head>
 <body>
