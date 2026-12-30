@@ -43,6 +43,8 @@ const need = (req, res, next) => logged(req) ? next() : res.status(401).json({ e
 const app = express();
 app.disable("x-powered-by");
 app.use(compression({ filter: (req, res) => !/^\/media\//.test(req.path) && compression.filter(req, res) }));
+// atendimento no WhatsApp (CRM) — antes do json global por causa do tamanho do webhook
+require("./wa")({ app, DATA, UP, need, save, load, express });
 app.use(express.json({ limit: "1mb" }));
 app.use("/media", express.static(UP, { maxAge: "365d", immutable: true, acceptRanges: true }));
 app.use("/static", express.static(path.join(__dirname, "public"), { maxAge: "1h" }));
@@ -65,7 +67,7 @@ app.post("/api/login", (req, res) => {
 app.get("/api/me", (req, res) => res.json({ logado: logged(req), temSenha: !!auth.hash, dominio: dominioDe(req) }));
 app.post("/api/logout", (req, res) => { res.setHeader("Set-Cookie", "sess=; Path=/; Max-Age=0"); res.json({ ok: true }); });
 
-const RESERVADOS = ["www", "painel", "admin", "api", "app", "mail", "convites", "catalogo"];
+const RESERVADOS = ["www", "painel", "admin", "api", "app", "mail", "convites", "catalogo", "evolution", "whatsapp", "zap"];
 const slugify = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "");
 const slugLivre = (s, id) => s && !RESERVADOS.includes(s) && !Object.entries(convites).some(([k, c]) => k !== id && c.endereco === s);
 const dominioDe = req => { if (process.env.DOMINIO) return process.env.DOMINIO.toLowerCase(); const h = String(req.headers.host || "").split(":")[0].toLowerCase(); const p = h.split("."); if (p.length >= 3 && (RESERVADOS.includes(p[0]) || bySlug(p[0]))) return p.slice(1).join("."); return h; };

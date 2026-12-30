@@ -151,6 +151,56 @@ input,select,textarea{background:#fff7f9!important;border-color:#f3cfdb!importan
 .cb img{width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid #fff;display:block;background:#fde2ea}
 .cb:empty{background:#f3dce4;box-shadow:inset 0 0 0 3px #fff7f9}
 .cf b{font-size:15px}.cfa{display:flex;gap:6px}.cfa button{min-height:34px;padding:0 12px;font-size:13px}
+
+/* ---------- atendimento ---------- */
+.atBadge{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:#d46f8f;color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+.at-prim{background:linear-gradient(180deg,#e28aa5,#c9607f);color:#fff}
+.at-mini{min-height:36px;padding:0 14px;font-size:13.5px}
+.at-cfg .at-prim{width:100%;margin-top:14px}
+.at-qr{text-align:center;margin-top:14px}.at-qr img{width:min(260px,80%);border-radius:14px;background:#fff;padding:8px;border:1px solid var(--line)}.at-qr p{font-size:14px;color:var(--soft)}.at-cod{font:700 20px monospace;letter-spacing:.2em;color:var(--ink)!important}
+.at-topo{display:flex;align-items:center;gap:8px;margin:4px 0 10px}.at-est{flex:1;font-size:13px;color:var(--soft)}.at-est b{color:#2f9e5b}.at-est i{color:#c0392b;font-style:normal;font-weight:700}
+.at-novo{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:10px}.at-novo input{margin:0}
+#atBusca{margin-bottom:10px}
+.at-etapas{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}.at-etapas::-webkit-scrollbar{display:none}
+.at-etapas button{flex:none;min-height:34px;padding:0 13px;font-size:13px;font-weight:600;background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.at-etapas button[aria-selected="true"]{background:#d46f8f;border-color:#d46f8f;color:#fff}
+.at-etapas small{opacity:.75;margin-left:4px}
+.at-chats{display:grid;gap:8px}
+.at-c{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px;min-height:64px;font-weight:400;color:var(--ink)}
+.at-av{width:42px;height:42px;border-radius:50%;background:#fbe3ea;color:#c9607f;display:grid;place-items:center;font-weight:700;font-size:16px}
+.at-c b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-c span{display:block;font-size:13.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-c em{display:inline-block;font-style:normal;font-size:11px;font-weight:700;color:#a87b23;background:#fbf1dc;border-radius:999px;padding:1px 8px;margin-top:3px}
+.at-c .at-dir{text-align:right;font-size:11.5px;color:var(--soft)}.at-c .at-n{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:#d46f8f;color:#fff;font-weight:700;font-size:11.5px;margin-top:4px;padding:0 5px}
+.at-vazio{text-align:center;color:var(--soft);padding:26px 10px;font-size:14px}
+.at-conv{position:fixed;inset:0;z-index:50;background:#fff7f9;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.at-ch{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border-bottom:1px solid var(--line)}
+.at-volta{min-height:40px;width:40px;padding:0;font-size:24px;line-height:1}
+.at-quem{flex:1;min-width:0}.at-quem b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.at-quem small{color:var(--soft);font-size:12.5px}
+.at-ficha{background:#fff;border-bottom:1px solid var(--line);padding:4px 14px 12px;max-height:55vh;overflow:auto}
+.at-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.at-fa{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.at-lnk{display:inline-flex;align-items:center;text-decoration:none;border-radius:999px;font-weight:700}
+.at-msgs{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+.at-m{max-width:82%;padding:8px 11px 5px;border-radius:16px;font-size:15px;line-height:1.38;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}
+.at-m.ela{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:5px}
+.at-m.eu{align-self:flex-end;background:#f9d9e3;border-bottom-right-radius:5px}
+.at-m time{display:block;text-align:right;font-size:10.5px;color:var(--soft);margin-top:2px}
+.at-m .rc{position:absolute;bottom:-10px;right:8px;background:#fff;border-radius:10px;padding:0 4px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.at-m img,.at-m video{display:block;max-width:100%;max-height:300px;border-radius:10px;margin-bottom:4px}
+.at-m audio{width:240px;max-width:100%}
+.at-m .md{display:inline-block;font-size:13.5px;font-weight:600;color:#c9607f;text-decoration:underline;background:none;border:0;padding:0;min-height:0}
+.at-dia{align-self:center;font-size:11.5px;color:var(--soft);background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:6px 0}
+.at-resp{background:#fff;border-top:1px solid var(--line);max-height:38vh;overflow:auto;padding:8px 10px;display:grid;gap:6px}
+.at-resp button{text-align:left;background:#fff7f9;border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:0;font-weight:400;color:var(--ink)}.at-resp b{display:block;font-size:13.5px}.at-resp span{font-size:12.5px;color:var(--soft);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-env{display:flex;align-items:flex-end;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.at-env textarea{flex:1;margin:0;resize:none;max-height:120px;border-radius:20px!important;padding:10px 14px}
+.at-rb,.at-send{width:44px;min-height:44px;padding:0;flex:none;font-size:17px}
+body.at-aberta{overflow:hidden}
+.at-c .at-av{display:grid;font-size:16px;color:#c9607f}
+.at-env textarea{min-height:44px!important;height:44px}
+.abas button{white-space:nowrap}
+.abas button[data-aba="atendimento"]{display:inline-flex;align-items:center;justify-content:center}
+.at-m img{min-width:120px;min-height:80px;background:#f6e7ea;object-fit:cover}
 </style>
 </head>
 <body>
@@ -175,7 +225,7 @@ input,select,textarea{background:#fff7f9!important;border-color:#f3cfdb!importan
   <div class="n"><b id="qtd">–</b>convites<br><button class="sair" id="sair">Sair</button></div>
  </div>
 </header>
-<nav class="abas" role="tablist"><button type="button" role="tab" data-aba="convites" aria-selected="true">Convites</button><button type="button" role="tab" data-aba="catalogo" aria-selected="false">Catálogo</button></nav>
+<nav class="abas" role="tablist"><button type="button" role="tab" data-aba="convites" aria-selected="true">Convites</button><button type="button" role="tab" data-aba="catalogo" aria-selected="false">Catálogo</button><button type="button" role="tab" data-aba="atendimento" aria-selected="false">Atendimento<span class="atBadge" id="atBadge" hidden></span></button></nav>
 <main id="abaConvites">
  <section class="box" id="formBox">
   <h2 id="formTit">Novo convite</h2>
@@ -266,6 +316,39 @@ input,select,textarea{background:#fff7f9!important;border-color:#f3cfdb!importan
    <select id="filtro" aria-label="Filtrar" style="flex:0 1 170px"><option value="">Todos</option><option value="on">Ativos</option><option value="off">Desativados</option><option value="fim">Encerrados</option></select>
   </div>
   <div class="list" id="lista"><div class="empty">Carregando…</div></div>
+ </section>
+</main>
+<main id="abaAtendimento" hidden>
+ <section class="box at-cfg" id="atCfg" hidden>
+  <h2>Conectar o WhatsApp</h2>
+  <p class="hint">As conversas do seu WhatsApp vão aparecer aqui. Use os dados do Evolution que está na sua VPS.</p>
+  <label for="atUrl">Endereço do Evolution</label><input id="atUrl" inputmode="url" placeholder="https://evolution.seudominio.com.br" autocomplete="off">
+  <label for="atKey">Chave do Evolution (API key)</label><input id="atKey" type="password" autocomplete="new-password" placeholder="Cole aqui a chave">
+  <label for="atInst">Nome da conexão</label><input id="atInst" placeholder="convites" autocomplete="off">
+  <button type="button" id="atConectar" class="at-prim">Conectar e mostrar o QR Code</button>
+  <p class="msg" id="atCfgMsg"></p>
+  <div class="at-qr" id="atQr" hidden><img id="atQrImg" alt="QR Code"><p>No celular: WhatsApp → <b>Aparelhos conectados</b> → <b>Conectar aparelho</b> e aponte para o código.</p><p class="at-cod" id="atCod"></p></div>
+ </section>
+ <section id="atLista">
+  <div class="at-topo"><span class="at-est" id="atEst"></span><button type="button" class="ghost at-mini" id="atNovoB">+ Nova conversa</button><button type="button" class="ghost at-mini" id="atCfgB">Conexão</button></div>
+  <form class="at-novo" id="atNovo" hidden><input id="atNovoNum" inputmode="tel" placeholder="DDD + número" aria-label="Número"><input id="atNovoNome" placeholder="Nome (opcional)" aria-label="Nome"><button type="submit" class="at-prim at-mini">Abrir</button></form>
+  <input id="atBusca" type="search" placeholder="Procurar nome, número ou tema" aria-label="Procurar">
+  <div class="at-etapas" id="atEtapas" role="tablist"></div>
+  <div class="at-chats" id="atChats"></div>
+ </section>
+ <section class="at-conv" id="atConv" hidden>
+  <header class="at-ch"><button type="button" class="ghost at-volta" id="atVolta" aria-label="Voltar">‹</button><div class="at-quem"><b id="atNome"></b><small id="atNum"></small></div><button type="button" class="ghost at-mini" id="atFichaB">Ficha</button></header>
+  <div class="at-ficha" id="atFicha" hidden>
+   <label for="atEtapa">Etapa</label><select id="atEtapa"></select>
+   <div class="at-2"><div><label for="atFNome">Nome</label><input id="atFNome"></div><div><label for="atFData">Data da festa</label><input id="atFData" type="date"></div></div>
+   <div class="at-2"><div><label for="atFTema">Tema</label><input id="atFTema" placeholder="Ex.: Ursinhos"></div><div><label for="atFValor">Valor combinado</label><input id="atFValor" inputmode="decimal" placeholder="R$"></div></div>
+   <label for="atFObs">Anotações</label><textarea id="atFObs" rows="3" placeholder="Detalhes, pedidos da cliente…"></textarea>
+   <div class="at-fa"><button type="button" class="at-prim at-mini" id="atFSalvar">Salvar ficha</button><button type="button" class="ghost at-mini" id="atCriar">Criar convite</button><a class="ghost at-mini at-lnk" id="atZap" target="_blank" rel="noopener">Abrir no WhatsApp</a></div>
+   <p class="msg" id="atFMsg"></p>
+  </div>
+  <div class="at-msgs" id="atMsgs"></div>
+  <div class="at-resp" id="atResp" hidden></div>
+  <form class="at-env" id="atEnv"><button type="button" class="ghost at-rb" id="atRespB" aria-label="Respostas prontas" title="Respostas prontas"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg></button><textarea id="atTxt" rows="1" placeholder="Escreva a mensagem" aria-label="Mensagem"></textarea><button type="submit" class="at-prim at-send" id="atSend" aria-label="Enviar"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l12.6 2-12.6 2z"/></svg></button></form>
  </section>
 </main>
 <main id="abaCatalogo" hidden>
@@ -598,8 +681,125 @@ $("f").addEventListener("submit", e => {
   x.send(fd);
 });
 /* ---------- abas ---------- */
-const aba = n => { document.querySelectorAll(".abas button").forEach(b => b.setAttribute("aria-selected", b.dataset.aba === n)); $("abaConvites").hidden = n !== "convites"; $("abaCatalogo").hidden = n !== "catalogo"; if (n === "catalogo") carregaCat(); };
+const aba = n => { document.querySelectorAll(".abas button").forEach(b => b.setAttribute("aria-selected", b.dataset.aba === n)); $("abaConvites").hidden = n !== "convites"; $("abaCatalogo").hidden = n !== "catalogo"; $("abaAtendimento").hidden = n !== "atendimento"; if (n === "catalogo") carregaCat(); if (n === "atendimento") atAbrir(); };
 document.querySelectorAll(".abas button").forEach(b => b.addEventListener("click", () => aba(b.dataset.aba)));
+
+/* ---------- atendimento (WhatsApp) ---------- */
+let AT = { cfg: null, chats: [], versao: 0, filtro: "Todos", aberto: null, timer: null, abertoMsgs: [] };
+const atHora = t => new Date(t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+const atDia = t => { const d = new Date(t), h = new Date(); const ontem = new Date(h - 864e5); return d.toDateString() === h.toDateString() ? "Hoje" : d.toDateString() === ontem.toDateString() ? "Ontem" : d.toLocaleDateString("pt-BR"); };
+const atQuando = t => { if (!t) return ""; const d = new Date(t); return d.toDateString() === new Date().toDateString() ? atHora(t) : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }); };
+const atNum = n => { n = String(n || ""); const m = /^55(\d{2})(\d{4,5})(\d{4})$/.exec(n); return m ? `(${m[1]}) ${m[2]}-${m[3]}` : n; };
+const atResumo = m => { if (!m) return ""; const n = { imagem: "Foto", video: "Vídeo", audio: "Áudio", documento: "Documento", figurinha: "Figurinha", contato: "Contato" }[m.tipo]; return (m.de === "eu" ? "Você: " : "") + (n ? n + (m.texto ? " · " + m.texto : "") : (m.texto || "")); };
+async function atAbrir(){
+  try { AT.cfg = await api("/api/wa/config"); } catch (e) { return; }
+  const conectado = AT.cfg.temChave && AT.cfg.url;
+  $("atCfg").hidden = !!conectado; $("atLista").hidden = !conectado;
+  $("atUrl").value = AT.cfg.url || ""; $("atInst").value = AT.cfg.instancia || "convites";
+  if (conectado) { atEstado(); atCarrega(true); }
+  clearInterval(AT.timer); AT.timer = setInterval(() => { if (!document.hidden) atCarrega(); }, 4000);
+}
+function atEstado(){
+  const e = AT.cfg?.estado; $("atEst").innerHTML = e === "open" ? "<b>● WhatsApp conectado</b>" : e ? "<i>● WhatsApp desconectado</i> — toque em Conexão" : "Verificando conexão…";
+}
+$("atCfgB").addEventListener("click", () => { $("atCfg").hidden = !$("atCfg").hidden; });
+$("atNovoB").addEventListener("click", () => { $("atNovo").hidden = !$("atNovo").hidden; if (!$("atNovo").hidden) $("atNovoNum").focus(); });
+$("atNovo").addEventListener("submit", async e => { e.preventDefault(); try { const c = await api("/api/wa/novo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ numero: $("atNovoNum").value, nome: $("atNovoNome").value }) }); $("atNovo").reset(); $("atNovo").hidden = true; await atCarrega(true); atConversa(c.jid); } catch (x) { alert(x.message); } });
+$("atConectar").addEventListener("click", async () => {
+  const b = $("atConectar"); b.disabled = true; $("atCfgMsg").textContent = "Conectando…"; $("atQr").hidden = true;
+  try {
+    await api("/api/wa/config", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: $("atUrl").value, apikey: $("atKey").value, instancia: $("atInst").value }) });
+    $("atKey").value = "";
+    const j = await api("/api/wa/conectar", { method: "POST" });
+    if (j.estado === "open") { $("atCfgMsg").textContent = "WhatsApp conectado!"; AT.cfg.estado = "open"; setTimeout(atAbrir, 600); }
+    else { $("atCfgMsg").textContent = ""; $("atQr").hidden = !j.qr; $("atQrImg").src = j.qr && !/^data:/.test(j.qr) ? "data:image/png;base64," + j.qr : j.qr; $("atCod").textContent = j.codigo ? "Código: " + j.codigo : ""; atEsperaConexao(); }
+  } catch (x) { $("atCfgMsg").textContent = x.message; }
+  b.disabled = false;
+});
+let atEspera = null;
+function atEsperaConexao(){ clearInterval(atEspera); let n = 0; atEspera = setInterval(async () => { n++; try { const j = await api("/api/wa/estado"); if (j.estado === "open") { clearInterval(atEspera); $("atQr").hidden = true; $("atCfgMsg").textContent = "WhatsApp conectado!"; atAbrir(); } } catch {} if (n > 60) clearInterval(atEspera); }, 3000); }
+async function atCarrega(forca){
+  if ($("abaAtendimento").hidden && !forca) return;
+  try {
+    const j = await api("/api/wa/chats" + (forca ? "" : "?desde=" + AT.versao));
+    if (j.mudou) { AT.chats = j.chats; AT.versao = j.versao; if (j.estado !== undefined && AT.cfg) { AT.cfg.estado = j.estado; atEstado(); } atLista(); if (AT.aberto) atAtualizaConversa(); }
+    const n = AT.chats.reduce((s, c) => s + (c.naoLidas || 0), 0); $("atBadge").hidden = !n; $("atBadge").textContent = n > 99 ? "99+" : n;
+  } catch {}
+}
+function atLista(){
+  const etapas = ["Todos", ...(AT.cfg?.etapas || [])];
+  const cont = e => e === "Todos" ? AT.chats.length : AT.chats.filter(c => c.etapa === e).length;
+  $("atEtapas").innerHTML = etapas.map(e => `<button type="button" role="tab" aria-selected="${e === AT.filtro}" data-e="${esc(e)}">${esc(e)}<small>${cont(e)}</small></button>`).join("");
+  const q = $("atBusca").value.trim().toLowerCase();
+  const l = AT.chats.filter(c => (AT.filtro === "Todos" || c.etapa === AT.filtro) && (!q || [c.nome, c.numero, c.tema, c.obs].join(" ").toLowerCase().includes(q)));
+  $("atChats").innerHTML = l.map(c => `<button type="button" class="at-c" data-j="${esc(c.jid)}"><span class="at-av">${esc((c.nome || "?").trim().charAt(0).toUpperCase() || "?")}</span><div><b>${esc(c.nome || atNum(c.numero))}</b><span>${esc(atResumo(c.ultimaMsg) || "Sem mensagens")}</span>${c.tema || c.etapa !== "Novo" ? `<em>${esc([c.etapa, c.tema].filter(Boolean).join(" · "))}</em>` : ""}</div><div class="at-dir">${atQuando(c.ultimaMsg?.em || c.atualizado)}${c.naoLidas ? `<br><span class="at-n">${c.naoLidas}</span>` : ""}</div></button>`).join("") || `<div class="at-vazio">${AT.chats.length ? "Nenhuma conversa aqui." : "As conversas do WhatsApp vão aparecer aqui assim que chegar a primeira mensagem."}</div>`;
+}
+$("atEtapas").addEventListener("click", e => { const b = e.target.closest("[data-e]"); if (b) { AT.filtro = b.dataset.e; atLista(); } });
+$("atBusca").addEventListener("input", atLista);
+$("atChats").addEventListener("click", e => { const b = e.target.closest("[data-j]"); if (b) atConversa(b.dataset.j); });
+async function atConversa(jid){
+  AT.aberto = jid; $("atConv").hidden = false; document.body.classList.add("at-aberta"); $("atFicha").hidden = true; $("atResp").hidden = true;
+  $("atEtapa").innerHTML = (AT.cfg?.etapas || []).map(e => `<option>${esc(e)}</option>`).join("");
+  await atAtualizaConversa(true);
+  api(`/api/wa/chats/${encodeURIComponent(jid)}/lido`, { method: "POST" }).then(() => atCarrega(true)).catch(() => {});
+  history.pushState({ at: 1 }, "");
+}
+async function atAtualizaConversa(primeira){
+  const jid = AT.aberto; if (!jid) return;
+  let c; try { c = await api(`/api/wa/chats/${encodeURIComponent(jid)}`); } catch { return; }
+  if (AT.aberto !== jid) return;
+  $("atNome").textContent = c.nome || atNum(c.numero); $("atNum").textContent = atNum(c.numero) + (c.etapa ? " · " + c.etapa : "");
+  if (primeira) { $("atEtapa").value = c.etapa; $("atFNome").value = c.nome || ""; $("atFData").value = c.dataFesta || ""; $("atFTema").value = c.tema || ""; $("atFValor").value = c.valor || ""; $("atFObs").value = c.obs || ""; $("atZap").href = "https://wa.me/" + c.numero; AT.atual = c; }
+  const box = $("atMsgs"), noFim = primeira || box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  const sig = c.msgs.length + ":" + (c.msgs[c.msgs.length - 1]?.id || "") + ":" + c.msgs.map(m => m.reacao || "").join("");
+  if (!primeira && sig === AT.sig) return; AT.sig = sig;
+  let dia = "";
+  box.innerHTML = c.msgs.map(m => { const d = atDia(m.em); const sep = d !== dia ? (dia = d, `<div class="at-dia">${d}</div>`) : ""; return sep + `<div class="at-m ${m.de}">${atMidia(c.jid, m)}${m.texto ? esc(m.texto) : ""}<time>${atHora(m.em)}${m.de === "eu" && m.status ? (/read|lida|played/.test(m.status) ? " ✓✓" : /deliver|entreg/.test(m.status) ? " ✓✓" : " ✓") : ""}</time>${m.reacao ? `<span class="rc">${esc(m.reacao)}</span>` : ""}</div>`; }).join("") || `<div class="at-vazio">Comece a conversa por aqui.</div>`;
+  if (noFim) box.scrollTop = box.scrollHeight;
+}
+function atMidia(jid, m){
+  const u = `/api/wa/midia/${encodeURIComponent(jid)}/${encodeURIComponent(m.id)}`;
+  if (m.tipo === "imagem" || m.tipo === "figurinha") return `<img src="${u}" alt="Foto" loading="lazy">`;
+  if (m.tipo === "audio") return `<audio controls preload="none" src="${u}"></audio>`;
+  if (m.tipo === "video") return `<video controls preload="none" playsinline src="${u}"></video>`;
+  if (m.tipo === "documento") return `<a class="md" href="${u}" target="_blank" rel="noopener">${esc(m.arquivo || "Abrir documento")}</a><br>`;
+  return "";
+}
+function atFecha(){ AT.aberto = null; AT.sig = ""; $("atConv").hidden = true; document.body.classList.remove("at-aberta"); atLista(); }
+$("atVolta").addEventListener("click", () => { if (history.state && history.state.at) history.back(); else atFecha(); });
+window.addEventListener("popstate", () => { if (AT.aberto) atFecha(); });
+$("atFichaB").addEventListener("click", () => { $("atFicha").hidden = !$("atFicha").hidden; });
+async function atSalvaFicha(extra){
+  const corpo = { etapa: $("atEtapa").value, nome: $("atFNome").value, dataFesta: $("atFData").value, tema: $("atFTema").value, valor: $("atFValor").value, obs: $("atFObs").value, ...(extra || {}) };
+  const c = await api(`/api/wa/chats/${encodeURIComponent(AT.aberto)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+  AT.atual = { ...AT.atual, ...c }; $("atNome").textContent = c.nome || atNum(c.numero); $("atNum").textContent = atNum(c.numero) + " · " + c.etapa; atCarrega(true); return c;
+}
+$("atFSalvar").addEventListener("click", async () => { try { await atSalvaFicha(); $("atFMsg").textContent = "Ficha salva."; setTimeout(() => $("atFMsg").textContent = "", 2500); } catch (x) { $("atFMsg").textContent = x.message; } });
+$("atEtapa").addEventListener("change", () => atSalvaFicha().catch(x => alert(x.message)));
+$("atCriar").addEventListener("click", async () => {
+  try { await atSalvaFicha(); } catch {}
+  const c = AT.atual || {}; atFecha(); aba("convites"); resetForm();
+  $("cliente").value = c.nome || ""; $("telCliente").value = atNum(c.numero);
+  if (c.dataFesta) $("data").value = c.dataFesta + "T15:00";
+  $("formBox").scrollIntoView({ behavior: "smooth" }); $("msg").textContent = "Dados da cliente preenchidos. Complete o convite e salve.";
+});
+$("atRespB").addEventListener("click", () => {
+  const r = AT.cfg?.respostas || []; const p = $("atResp");
+  p.innerHTML = r.map((x, i) => `<button type="button" data-r="${i}"><b>${esc(x.titulo)}</b><span>${esc(x.texto)}</span></button>`).join("") || `<div class="at-vazio">Sem respostas prontas.</div>`;
+  p.hidden = !p.hidden;
+});
+$("atResp").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (!b) return; const t = AT.cfg.respostas[+b.dataset.r].texto; const nome = (AT.atual?.nome || "").split(" ")[0]; $("atTxt").value = t.replace(/\{nome\}/g, nome); $("atResp").hidden = true; atAjusta(); $("atTxt").focus(); });
+const atAjusta = () => { const t = $("atTxt"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 120) + "px"; };
+$("atTxt").addEventListener("input", atAjusta);
+$("atEnv").addEventListener("submit", async e => {
+  e.preventDefault(); const t = $("atTxt").value.trim(); if (!t || !AT.aberto) return;
+  $("atSend").disabled = true;
+  try { await api(`/api/wa/chats/${encodeURIComponent(AT.aberto)}/enviar`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texto: t }) }); $("atTxt").value = ""; atAjusta(); await atAtualizaConversa(); $("atMsgs").scrollTop = $("atMsgs").scrollHeight; atCarrega(true); }
+  catch (x) { alert(x.message); }
+  $("atSend").disabled = false;
+});
+setInterval(() => { if (AT.aberto && !document.hidden) atAtualizaConversa(); }, 3000);
+setTimeout(() => { api("/api/wa/config").then(c => { AT.cfg = c; if (c.temChave) atCarrega(true); }).catch(() => {}); }, 1500);
 
 /* ---------- catálogo ---------- */
 let CAT = {config:{}, itens:[]}, mEdit = null, mFile = null;
