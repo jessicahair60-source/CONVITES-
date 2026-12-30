@@ -196,6 +196,9 @@ input,select,textarea{background:#fff7f9!important;border-color:#f3cfdb!importan
 .at-env textarea{flex:1;margin:0;resize:none;max-height:120px;border-radius:20px!important;padding:10px 14px}
 .at-rb,.at-send{width:44px;min-height:44px;padding:0;flex:none;font-size:17px}
 body.at-aberta{overflow:hidden}
+.at-wh{margin-top:14px;padding:12px;border-radius:14px;background:#fff7f9;border:1px solid var(--line)}.at-wh p{margin:0 0 6px;font-size:13.5px;color:var(--soft)}.at-wh label{margin-top:8px}
+.at-cp{display:flex;gap:6px}.at-cp input{margin:0;font-size:13px}
+.at-24{margin:0;padding:8px 12px;background:#fff4e5;border-top:1px solid #f3dcb5;color:#8a5a20;font-size:13px;line-height:1.4}
 .at-c .at-av{display:grid;font-size:16px;color:#c9607f}
 .at-env textarea{min-height:44px!important;height:44px}
 .abas button{white-space:nowrap}
@@ -320,14 +323,17 @@ body.at-aberta{overflow:hidden}
 </main>
 <main id="abaAtendimento" hidden>
  <section class="box at-cfg" id="atCfg" hidden>
-  <h2>Conectar o WhatsApp</h2>
-  <p class="hint">As conversas do seu WhatsApp vão aparecer aqui. Use os dados do Evolution que está na sua VPS.</p>
-  <label for="atUrl">Endereço do Evolution</label><input id="atUrl" inputmode="url" placeholder="https://evolution.seudominio.com.br" autocomplete="off">
-  <label for="atKey">Chave do Evolution (API key)</label><input id="atKey" type="password" autocomplete="new-password" placeholder="Cole aqui a chave">
-  <label for="atInst">Nome da conexão</label><input id="atInst" placeholder="convites" autocomplete="off">
-  <button type="button" id="atConectar" class="at-prim">Conectar e mostrar o QR Code</button>
+  <h2>Conectar o WhatsApp oficial</h2>
+  <p class="hint">Use os dados do seu app na Meta (WhatsApp Business Platform). As conversas do número vão aparecer aqui.</p>
+  <label for="atPnid">ID do número de telefone (Phone number ID)</label><input id="atPnid" inputmode="numeric" placeholder="Ex.: 123456789012345" autocomplete="off">
+  <label for="atTok">Token de acesso permanente</label><input id="atTok" type="password" autocomplete="new-password" placeholder="Cole aqui o token">
+  <label for="atSec">Chave secreta do app (App Secret) — opcional</label><input id="atSec" type="password" autocomplete="new-password" placeholder="Deixa a conexão mais segura">
+  <div class="at-wh"><p>No painel da Meta, em <b>WhatsApp → Configuração → Webhook</b>, cole:</p>
+   <label>URL de retorno (Callback URL)</label><div class="at-cp"><input id="atWh" readonly><button type="button" class="ghost at-mini" data-cp="atWh">Copiar</button></div>
+   <label>Token de verificação (Verify token)</label><div class="at-cp"><input id="atVt" readonly><button type="button" class="ghost at-mini" data-cp="atVt">Copiar</button></div>
+   <p>Depois assine o campo <b>messages</b>.</p></div>
+  <button type="button" id="atConectar" class="at-prim">Salvar e conectar</button>
   <p class="msg" id="atCfgMsg"></p>
-  <div class="at-qr" id="atQr" hidden><img id="atQrImg" alt="QR Code"><p>No celular: WhatsApp → <b>Aparelhos conectados</b> → <b>Conectar aparelho</b> e aponte para o código.</p><p class="at-cod" id="atCod"></p></div>
  </section>
  <section id="atLista">
   <div class="at-topo"><span class="at-est" id="atEst"></span><button type="button" class="ghost at-mini" id="atNovoB">+ Nova conversa</button><button type="button" class="ghost at-mini" id="atCfgB">Conexão</button></div>
@@ -347,6 +353,7 @@ body.at-aberta{overflow:hidden}
    <p class="msg" id="atFMsg"></p>
   </div>
   <div class="at-msgs" id="atMsgs"></div>
+  <p class="at-24" id="at24" hidden>Passaram 24 horas desde a última mensagem da cliente. Pelo WhatsApp oficial, só dá pra responder quando ela escrever de novo (ou com um modelo aprovado pela Meta).</p>
   <div class="at-resp" id="atResp" hidden></div>
   <form class="at-env" id="atEnv"><button type="button" class="ghost at-rb" id="atRespB" aria-label="Respostas prontas" title="Respostas prontas"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg></button><textarea id="atTxt" rows="1" placeholder="Escreva a mensagem" aria-label="Mensagem"></textarea><button type="submit" class="at-prim at-send" id="atSend" aria-label="Enviar"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l12.6 2-12.6 2z"/></svg></button></form>
  </section>
@@ -693,31 +700,32 @@ const atNum = n => { n = String(n || ""); const m = /^55(\d{2})(\d{4,5})(\d{4})$
 const atResumo = m => { if (!m) return ""; const n = { imagem: "Foto", video: "Vídeo", audio: "Áudio", documento: "Documento", figurinha: "Figurinha", contato: "Contato" }[m.tipo]; return (m.de === "eu" ? "Você: " : "") + (n ? n + (m.texto ? " · " + m.texto : "") : (m.texto || "")); };
 async function atAbrir(){
   try { AT.cfg = await api("/api/wa/config"); } catch (e) { return; }
-  const conectado = AT.cfg.temChave && AT.cfg.url;
+  const conectado = AT.cfg.conectado;
   $("atCfg").hidden = !!conectado; $("atLista").hidden = !conectado;
-  $("atUrl").value = AT.cfg.url || ""; $("atInst").value = AT.cfg.instancia || "convites";
+  $("atPnid").value = AT.cfg.pnid || ""; $("atWh").value = AT.cfg.webhook || ""; $("atVt").value = AT.cfg.verify || "";
+  $("atTok").placeholder = AT.cfg.temToken ? "Token salvo (cole outro só se quiser trocar)" : "Cole aqui o token";
+  $("atSec").placeholder = AT.cfg.temSecret ? "Chave salva" : "Deixa a conexão mais segura";
   if (conectado) { atEstado(); atCarrega(true); }
   clearInterval(AT.timer); AT.timer = setInterval(() => { if (!document.hidden) atCarrega(); }, 4000);
 }
 function atEstado(){
-  const e = AT.cfg?.estado; $("atEst").innerHTML = e === "open" ? "<b>● WhatsApp conectado</b>" : e ? "<i>● WhatsApp desconectado</i> — toque em Conexão" : "Verificando conexão…";
+  const e = AT.cfg?.estado; $("atEst").innerHTML = e === "open" ? `<b>● WhatsApp conectado</b>${AT.cfg.numero ? " · " + esc(AT.cfg.numero) : ""}` : e ? "<i>● WhatsApp desconectado</i> — toque em Conexão" : "Verificando conexão…";
 }
 $("atCfgB").addEventListener("click", () => { $("atCfg").hidden = !$("atCfg").hidden; });
 $("atNovoB").addEventListener("click", () => { $("atNovo").hidden = !$("atNovo").hidden; if (!$("atNovo").hidden) $("atNovoNum").focus(); });
 $("atNovo").addEventListener("submit", async e => { e.preventDefault(); try { const c = await api("/api/wa/novo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ numero: $("atNovoNum").value, nome: $("atNovoNome").value }) }); $("atNovo").reset(); $("atNovo").hidden = true; await atCarrega(true); atConversa(c.jid); } catch (x) { alert(x.message); } });
 $("atConectar").addEventListener("click", async () => {
-  const b = $("atConectar"); b.disabled = true; $("atCfgMsg").textContent = "Conectando…"; $("atQr").hidden = true;
+  const b = $("atConectar"); b.disabled = true; $("atCfgMsg").textContent = "Conectando…";
   try {
-    await api("/api/wa/config", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: $("atUrl").value, apikey: $("atKey").value, instancia: $("atInst").value }) });
-    $("atKey").value = "";
+    await api("/api/wa/config", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provedor: "oficial", pnid: $("atPnid").value, metaToken: $("atTok").value, appSecret: $("atSec").value }) });
+    $("atTok").value = ""; $("atSec").value = "";
     const j = await api("/api/wa/conectar", { method: "POST" });
-    if (j.estado === "open") { $("atCfgMsg").textContent = "WhatsApp conectado!"; AT.cfg.estado = "open"; setTimeout(atAbrir, 600); }
-    else { $("atCfgMsg").textContent = ""; $("atQr").hidden = !j.qr; $("atQrImg").src = j.qr && !/^data:/.test(j.qr) ? "data:image/png;base64," + j.qr : j.qr; $("atCod").textContent = j.codigo ? "Código: " + j.codigo : ""; atEsperaConexao(); }
+    $("atCfgMsg").textContent = "Conectado: " + [j.nome, j.numero].filter(Boolean).join(" · ");
+    setTimeout(atAbrir, 900);
   } catch (x) { $("atCfgMsg").textContent = x.message; }
   b.disabled = false;
 });
-let atEspera = null;
-function atEsperaConexao(){ clearInterval(atEspera); let n = 0; atEspera = setInterval(async () => { n++; try { const j = await api("/api/wa/estado"); if (j.estado === "open") { clearInterval(atEspera); $("atQr").hidden = true; $("atCfgMsg").textContent = "WhatsApp conectado!"; atAbrir(); } } catch {} if (n > 60) clearInterval(atEspera); }, 3000); }
+document.querySelectorAll("[data-cp]").forEach(b => b.addEventListener("click", async () => { const i = $(b.dataset.cp); try { await navigator.clipboard.writeText(i.value); } catch { i.select(); document.execCommand("copy"); } b.textContent = "Copiado"; setTimeout(() => b.textContent = "Copiar", 1500); }));
 async function atCarrega(forca){
   if ($("abaAtendimento").hidden && !forca) return;
   try {
@@ -748,13 +756,13 @@ async function atAtualizaConversa(primeira){
   const jid = AT.aberto; if (!jid) return;
   let c; try { c = await api(`/api/wa/chats/${encodeURIComponent(jid)}`); } catch { return; }
   if (AT.aberto !== jid) return;
-  $("atNome").textContent = c.nome || atNum(c.numero); $("atNum").textContent = atNum(c.numero) + (c.etapa ? " · " + c.etapa : "");
+  $("atNome").textContent = c.nome || atNum(c.numero); $("atNum").textContent = atNum(c.numero) + (c.etapa ? " · " + c.etapa : ""); $("at24").hidden = c.janela !== false;
   if (primeira) { $("atEtapa").value = c.etapa; $("atFNome").value = c.nome || ""; $("atFData").value = c.dataFesta || ""; $("atFTema").value = c.tema || ""; $("atFValor").value = c.valor || ""; $("atFObs").value = c.obs || ""; $("atZap").href = "https://wa.me/" + c.numero; AT.atual = c; }
   const box = $("atMsgs"), noFim = primeira || box.scrollHeight - box.scrollTop - box.clientHeight < 80;
   const sig = c.msgs.length + ":" + (c.msgs[c.msgs.length - 1]?.id || "") + ":" + c.msgs.map(m => m.reacao || "").join("");
   if (!primeira && sig === AT.sig) return; AT.sig = sig;
   let dia = "";
-  box.innerHTML = c.msgs.map(m => { const d = atDia(m.em); const sep = d !== dia ? (dia = d, `<div class="at-dia">${d}</div>`) : ""; return sep + `<div class="at-m ${m.de}">${atMidia(c.jid, m)}${m.texto ? esc(m.texto) : ""}<time>${atHora(m.em)}${m.de === "eu" && m.status ? (/read|lida|played/.test(m.status) ? " ✓✓" : /deliver|entreg/.test(m.status) ? " ✓✓" : " ✓") : ""}</time>${m.reacao ? `<span class="rc">${esc(m.reacao)}</span>` : ""}</div>`; }).join("") || `<div class="at-vazio">Comece a conversa por aqui.</div>`;
+  box.innerHTML = c.msgs.map(m => { const d = atDia(m.em); const sep = d !== dia ? (dia = d, `<div class="at-dia">${d}</div>`) : ""; return sep + `<div class="at-m ${m.de}">${atMidia(c.jid, m)}${m.texto ? esc(m.texto) : ""}<time>${atHora(m.em)}${m.de === "eu" && m.status ? (/falhou|fail|error/.test(m.status) ? ` · não entregue${m.erro ? ": " + esc(m.erro) : ""}` : /read|lida|played/.test(m.status) ? " ✓✓ lida" : /deliver|entreg/.test(m.status) ? " ✓✓" : " ✓") : ""}</time>${m.reacao ? `<span class="rc">${esc(m.reacao)}</span>` : ""}</div>`; }).join("") || `<div class="at-vazio">Comece a conversa por aqui.</div>`;
   if (noFim) box.scrollTop = box.scrollHeight;
 }
 function atMidia(jid, m){
@@ -794,12 +802,12 @@ $("atTxt").addEventListener("input", atAjusta);
 $("atEnv").addEventListener("submit", async e => {
   e.preventDefault(); const t = $("atTxt").value.trim(); if (!t || !AT.aberto) return;
   $("atSend").disabled = true;
-  try { await api(`/api/wa/chats/${encodeURIComponent(AT.aberto)}/enviar`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texto: t }) }); $("atTxt").value = ""; atAjusta(); await atAtualizaConversa(); $("atMsgs").scrollTop = $("atMsgs").scrollHeight; atCarrega(true); }
+  try { const enviada = await api(`/api/wa/chats/${encodeURIComponent(AT.aberto)}/enviar`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texto: t }) }); if (enviada.jid && enviada.jid !== AT.aberto) AT.aberto = enviada.jid; $("atTxt").value = ""; atAjusta(); await atAtualizaConversa(); $("atMsgs").scrollTop = $("atMsgs").scrollHeight; atCarrega(true); }
   catch (x) { alert(x.message); }
   $("atSend").disabled = false;
 });
 setInterval(() => { if (AT.aberto && !document.hidden) atAtualizaConversa(); }, 3000);
-setTimeout(() => { api("/api/wa/config").then(c => { AT.cfg = c; if (c.temChave) atCarrega(true); }).catch(() => {}); }, 1500);
+setTimeout(() => { api("/api/wa/config").then(c => { AT.cfg = c; if (c.conectado) atCarrega(true); }).catch(() => {}); }, 1500);
 
 /* ---------- catálogo ---------- */
 let CAT = {config:{}, itens:[]}, mEdit = null, mFile = null;

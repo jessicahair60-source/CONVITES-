@@ -14,11 +14,11 @@ Site de convites digitais: painel com senha (criada no primeiro acesso), upload 
 
 ## Atendimento no WhatsApp (aba Atendimento)
 
-As conversas chegam pelo Evolution API (rodando na mesma VPS, pelo Dokploy).
+Usa a API oficial do WhatsApp (Meta / WhatsApp Cloud API).
 
-1. No Dokploy: Create Service → Template → **Evolution API** → Create.
-2. Em Environment, troque `AUTHENTICATION_API_KEY` por uma senha longa só sua.
-3. Em Domains, coloque `evolution.convitedafesta.com.br` (porta 8080, HTTPS ligado) e faça Deploy.
-4. No painel dos convites → aba **Atendimento**: endereço do Evolution, a chave e "Conectar". Leia o QR Code no WhatsApp do celular (Aparelhos conectados).
+1. No painel da Meta (developers.facebook.com → seu app → WhatsApp): copie o **Phone number ID** e gere um **token permanente** (Usuário do sistema com permissão whatsapp_business_messaging e whatsapp_business_management).
+2. No painel dos convites → aba **Atendimento** → Conexão: cole o ID, o token e, se quiser, o App Secret. Toque em "Salvar e conectar".
+3. Na Meta, em WhatsApp → Configuração → Webhook, cole a URL de retorno e o token de verificação que o painel mostra, e assine o campo **messages**.
 
-O webhook é configurado sozinho pelo painel. Dados ficam em `/data/wa.json` e `/data/wa-config.json`.
+Regra da Meta: só dá pra responder com texto livre até 24 horas depois da última mensagem da cliente.
+Dados ficam em `/data/wa.json` e `/data/wa-config.json`. (O módulo também aceita Evolution API, se um dia precisar.)
